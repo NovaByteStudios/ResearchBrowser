@@ -1,8 +1,8 @@
 # Research Browser
 
-Research Browser ist eine workspacebasierte Desktop-Anwendung für strukturierte Online-Recherche. Die Anwendung verbindet einen integrierten Browser mit getrennten Arbeitsbereichen, dauerhafter Tab-Speicherung, Quellenverwaltung, Notizen, Personenverwaltung und einem Dashboard.
+Research Browser ist eine workspacebasierte Desktop-Anwendung für strukturierte Online-Recherche. Die Anwendung verbindet einen integrierten Browser mit getrennten Arbeitsbereichen, dauerhafter Tab-Speicherung, Quellenverwaltung, Notizen, Personenverwaltung, einem Dashboard, Downloads, Verlauf und Seiteninformationen.
 
-**Aktueller Entwicklungsstand:** Version `0.12.0`
+**Aktueller Entwicklungsstand:** Version `0.16.0`
 
 ## Ziel des Projekts
 
@@ -18,6 +18,10 @@ Jeder Workspace besitzt eigene:
 - Notiz-Tags
 - Personen mit Rolle, Beschreibung, Webseite und Tags
 - Dashboard-Übersicht über alle Inhalte des Workspaces
+- Downloads mit Fortschritt, Pause, Abbruch und Öffnen
+- Verlauf besuchter Webseiten
+- Seitensuche mit Trefferanzahl
+- Seiteninformationen zu Titel, Domain, Sicherheit, Favicon und Zoom
 
 Alle derzeit unterstützten Anwendungsdaten werden lokal gespeichert.
 
@@ -28,7 +32,7 @@ Alle derzeit unterstützten Anwendungsdaten werden lokal gespeichert.
 - eigenständige Electron-Anwendung
 - Start über `npm start`
 - Browserfenster mit eigener Titelleiste und Seitenleiste
-- interne Ansichten für Dashboard, Browser, Quellen, Notizen und Personen
+- interne Ansichten für Dashboard, Browser, Quellen, Notizen, Personen, Downloads, Verlauf und Seiteninformationen
 - responsive Oberfläche für unterschiedliche Fenstergrößen
 
 ### Browser
@@ -47,6 +51,8 @@ Alle derzeit unterstützten Anwendungsdaten werden lokal gespeichert.
 - `Cmd/Ctrl + W`: aktiven Tab schließen
 - `Cmd/Ctrl + L`: Adressleiste fokussieren
 - `Cmd/Ctrl + R`: aktive Webseite neu laden
+- `Cmd/Ctrl + F`: Seite durchsuchen
+- `Cmd/Ctrl + G`: nächster Suchtreffer
 - `Escape`: geöffneten Notiz- oder Personeneditor schließen
 
 ### Workspaces
@@ -88,6 +94,34 @@ Alle derzeit unterstützten Anwendungsdaten werden lokal gespeichert.
 - verknüpfte Quelle direkt im Browser öffnen
 - Quellenverknüpfung bearbeiten oder entfernen
 - bestehende Notizen ohne Quellenverknüpfung weiterhin laden
+
+### Downloads
+
+- Downloads werden pro Workspace gespeichert und überleben einen Neustart
+- Fortschritt, Dateigröße, Status und Startzeit anzeigen
+- Downloads pausieren, fortsetzen und abbrechen
+- abgeschlossene Dateien öffnen, im Ordner anzeigen oder aus der Liste entfernen
+- Download-Button mit Zähler aktiver Downloads in der Tableiste
+
+### Seiteninformationen
+
+- Info-Button in der Tableiste öffnet Titel, Domain, URL, Origin, Protokoll, Ladezustand und Favicon des aktiven Tabs
+- Anzeige, ob die Verbindung verschlüsselt (HTTPS) ist
+- Zoom vergrößern, verkleinern und zurücksetzen
+- URL kopieren, als Quelle speichern, in neuem Tab öffnen und neu laden
+
+### Verlauf
+
+- besuchte Webseiten (HTTP/HTTPS) werden pro Workspace gespeichert
+- Verlauf-Button in der Tableiste und Eintrag in der Seitenleiste
+- Suche nach Titel, URL und Domain
+- Einträge öffnen, einzeln entfernen oder gesamten Verlauf leeren
+
+### Seitensuche
+
+- Suchleiste in der Navigationsleiste mit Trefferanzahl
+- vorheriger/nächster Treffer per Button, `Enter`/`Shift + Enter` oder `Cmd/Ctrl + G`
+- `Cmd/Ctrl + F` öffnet und schließt die Suche, `Escape` schließt sie
 
 ### Dashboard
 
@@ -131,6 +165,8 @@ Research Browser speichert die Anwendungsdaten im Electron-Ordner `userData`. Di
 - `source-data.json`: gespeicherte Quellen je Workspace
 - `note-data.json`: gespeicherte Notizen, Quellenverknüpfungen und Tags je Workspace
 - `person-data.json`: gespeicherte Personen, Rollen, Beschreibungen, Webseiten und Tags je Workspace
+- `download-data.json`: gespeicherte Downloads je Workspace
+- `history-data.json`: gespeicherter Verlauf je Workspace
 
 Die JSON-Dateien gehören nicht in das Git-Repository, da sie persönliche lokale Anwendungsdaten enthalten.
 
@@ -139,8 +175,8 @@ Die JSON-Dateien gehören nicht in das Git-Repository, da sie persönliche lokal
 - Workspace-Daten werden lokal gespeichert.
 - Jeder Workspace verwendet eine eigene persistente Chromium-Partition.
 - Cookies und Website-Sitzungen verschiedener Workspaces bleiben getrennt.
-- Notizen, Quellen und Personen werden anhand der Workspace-ID getrennt gespeichert.
-- Beim Löschen eines Workspace werden die zugehörigen gespeicherten Tabs, Quellen, Notizen und Personen entfernt.
+- Notizen, Quellen, Personen, Downloads und Verlauf werden anhand der Workspace-ID getrennt gespeichert.
+- Beim Löschen eines Workspace werden die zugehörigen gespeicherten Tabs, Quellen, Notizen, Personen, Downloads und Verlauf entfernt.
 - Research Browser besitzt derzeit keine Cloud-Synchronisierung.
 
 ## Projektstruktur
@@ -152,6 +188,8 @@ research-browser/
 │   ├── main.js
 │   ├── note-storage.js
 │   ├── person-storage.js
+│   ├── download-storage.js
+│   ├── history-storage.js
 │   ├── preload.js
 │   ├── renderer.js
 │   ├── source-storage.js
@@ -192,6 +230,8 @@ research-browser/
 - `src/source-storage.js`: Speicherung, Laden und Löschen von Quellen je Workspace
 - `src/note-storage.js`: Speicherung, Bearbeitung und Löschung von Notizen je Workspace
 - `src/person-storage.js`: Speicherung, Bearbeitung und Löschung von Personen je Workspace
+- `src/download-storage.js`: Speicherung der Download-Übersicht je Workspace
+- `src/history-storage.js`: Speicherung des Verlaufs je Workspace
 - `src/tag-utils.js`: gemeinsame Bereinigung und Normalisierung von Tags
 
 ### Projektdateien
@@ -251,6 +291,8 @@ node --check src/workspace-storage.js
 node --check src/source-storage.js
 node --check src/note-storage.js
 node --check src/person-storage.js
+node --check src/download-storage.js
+node --check src/history-storage.js
 node --check src/tag-utils.js
 ```
 
@@ -270,6 +312,10 @@ Bei einer erfolgreichen Syntaxprüfung gibt Node.js normalerweise keine Meldung 
 - doppelte Tags mit unterschiedlicher Groß- und Kleinschreibung testen
 - Person erstellen, bearbeiten, Webseite öffnen und löschen
 - Dashboard-Übersicht und Schnellaktionen prüfen
+- Download starten, pausieren, fortsetzen, abbrechen, öffnen und entfernen
+- Seiteninformationen, Zoom und URL kopieren prüfen
+- Verlauf öffnen, suchen, Eintrag öffnen und Verlauf leeren
+- Seitensuche mit `Cmd/Ctrl + F` und nächstem Treffer mit `Cmd/Ctrl + G` prüfen
 - Daten in mindestens zwei Workspaces auf korrekte Trennung prüfen
 
 ## Versionsverwaltung
@@ -286,6 +332,10 @@ Beispiele:
 - `0.10.2`: Tags für Notizen hinzugefügt
 - `0.11.0`: Personenverwaltung hinzugefügt
 - `0.12.0`: Dashboard hinzugefügt
+- `0.13.0`: Downloads hinzugefügt
+- `0.14.0`: Seiteninfo hinzugefügt
+- `0.15.0`: Verlauf hinzugefügt
+- `0.16.0`: Seitensuche hinzugefügt
 
 Vor jedem Commit gilt:
 
