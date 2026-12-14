@@ -39,7 +39,7 @@ const returnToBrowserButton =
 
 const browserSidebarButton =
   document.querySelector(
-    ".sidebar-navigation .sidebar-button"
+    "#show-browser-button"
   );
 
 const startPage =
@@ -140,8 +140,26 @@ const createFirstPersonButton = document.querySelector("#create-first-person-but
 const closePersonEditorButton = document.querySelector("#close-person-editor-button");
 const cancelPersonButton = document.querySelector("#cancel-person-button");
 const returnToBrowserFromPersonsButton = document.querySelector("#return-to-browser-from-persons-button");
+const showDashboardButton = document.querySelector("#show-dashboard-button");
+const dashboardPage = document.querySelector("#dashboard-page");
+const dashboardSummary = document.querySelector("#dashboard-summary");
+const dashboardTabsCount = document.querySelector("#dashboard-tabs-count");
+const dashboardSourcesCount = document.querySelector("#dashboard-sources-count");
+const dashboardNotesCount = document.querySelector("#dashboard-notes-count");
+const dashboardPersonsCount = document.querySelector("#dashboard-persons-count");
+const dashboardTagsCount = document.querySelector("#dashboard-tags-count");
+const dashboardRecentSources = document.querySelector("#dashboard-recent-sources");
+const dashboardRecentNotes = document.querySelector("#dashboard-recent-notes");
+const dashboardRecentPersons = document.querySelector("#dashboard-recent-persons");
+const dashboardTopTags = document.querySelector("#dashboard-top-tags");
+const returnToBrowserFromDashboardButton = document.querySelector("#return-to-browser-from-dashboard-button");
+const dashboardNewNoteButton = document.querySelector("#dashboard-new-note-button");
+const dashboardNewPersonButton = document.querySelector("#dashboard-new-person-button");
+const dashboardSaveSourceButton = document.querySelector("#dashboard-save-source-button");
+const dashboardStatCards = document.querySelectorAll(".dashboard-stat-card");
 
 let activeTabId = null;
+let currentTabs = [];
 let editingSourceForTags = null;
 let availableNoteSources = [];
 const activeWorkspaceName =
@@ -582,6 +600,7 @@ function showSourcesPage() {
   startPage.classList.add("hidden");
   notesPage.classList.add("hidden");
   personsPage.classList.add("hidden");
+  dashboardPage.classList.add("hidden");
   closeNoteEditor();
   closePersonEditor();
   sourcesPage.classList.remove("hidden");
@@ -600,6 +619,7 @@ function showBrowserPage() {
   sourcesPage.classList.add("hidden");
   notesPage.classList.add("hidden");
   personsPage.classList.add("hidden");
+  dashboardPage.classList.add("hidden");
   closeNoteEditor();
   closePersonEditor();
 
@@ -838,6 +858,7 @@ function showNotesPage() {
   startPage.classList.add("hidden");
   sourcesPage.classList.add("hidden");
   personsPage.classList.add("hidden");
+  dashboardPage.classList.add("hidden");
   closePersonEditor();
   notesPage.classList.remove("hidden");
   updateSidebarSelection(showNotesButton);
@@ -1042,6 +1063,7 @@ function showPersonsPage() {
   startPage.classList.add("hidden");
   sourcesPage.classList.add("hidden");
   notesPage.classList.add("hidden");
+  dashboardPage.classList.add("hidden");
   closeNoteEditor();
   personsPage.classList.remove("hidden");
   updateSidebarSelection(showPersonsButton);
@@ -1079,6 +1101,134 @@ async function savePerson(event) {
     personFormError.textContent = error.message || "Die Person konnte nicht gespeichert werden.";
     personFormError.classList.remove("hidden");
   }
+}
+
+function createDashboardListItem(label, meta, onClick) {
+  const item = document.createElement("button");
+  item.type = "button";
+  item.className = "dashboard-list-item";
+  const title = document.createElement("span");
+  title.className = "dashboard-list-item-title";
+  title.textContent = label;
+  const metaElement = document.createElement("span");
+  metaElement.className = "dashboard-list-item-meta";
+  metaElement.textContent = meta;
+  item.append(title, metaElement);
+  item.addEventListener("click", onClick);
+  return item;
+}
+
+function fillDashboardList(container, items, emptyText) {
+  container.replaceChildren();
+  if (items.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "dashboard-empty-text";
+    empty.textContent = emptyText;
+    container.appendChild(empty);
+    return;
+  }
+  for (const item of items) container.appendChild(item);
+}
+
+function getDashboardTagCounts(entries) {
+  const counts = new Map();
+  for (const entry of entries) {
+    const tags = Array.isArray(entry.tags) ? entry.tags : [];
+    for (const tag of tags) {
+      const key = String(tag).toLocaleLowerCase("de-DE");
+      const existing = counts.get(key);
+      if (existing) existing.count += 1;
+      else counts.set(key, { label: String(tag), count: 1 });
+    }
+  }
+  return Array.from(counts.values()).sort(
+    (a, b) => b.count - a.count || a.label.localeCompare(b.label, "de-DE")
+  );
+}
+
+async function renderDashboard() {
+  const [sources, notes, persons] = await Promise.all([
+    window.browserAPI.loadSources().catch(() => []),
+    loadNotes().catch(() => []),
+    window.browserAPI.loadPersons().catch(() => [])
+  ]);
+  const sourceList = Array.isArray(sources) ? sources : [];
+  const noteList = Array.isArray(notes) ? notes : [];
+  const personList = Array.isArray(persons) ? persons : [];
+  const tagCounts = getDashboardTagCounts([...sourceList, ...noteList, ...personList]);
+  const workspaceName = activeWorkspaceName ? activeWorkspaceName.textContent.trim() : "";
+  dashboardSummary.textContent = workspaceName
+    ? `Übersicht über den Workspace „${workspaceName}“.`
+    : "Übersicht über Tabs, Quellen, Notizen und Personen dieses Workspaces.";
+  dashboardTabsCount.textContent = String(currentTabs.length);
+  dashboardSourcesCount.textContent = String(sourceList.length);
+  dashboardNotesCount.textContent = String(noteList.length);
+  dashboardPersonsCount.textContent = String(personList.length);
+  dashboardTagsCount.textContent = String(tagCounts.length);
+  const byDateDesc = (field) => (a, b) => new Date(b[field]) - new Date(a[field]);
+  fillDashboardList(
+    dashboardRecentSources,
+    sourceList.slice().sort(byDateDesc("savedAt")).slice(0, 5).map((source) =>
+      createDashboardListItem(
+        source.title || source.domain || source.url || "Unbenannte Quelle",
+        source.domain || formatSourceDate(source.savedAt),
+        async () => {
+          const result = await window.browserAPI.openSource(source.url);
+          if (result && result.success) showBrowserPage();
+          else window.alert(result?.error || "Die Quelle konnte nicht geöffnet werden.");
+        }
+      )
+    ),
+    "Noch keine Quellen gespeichert."
+  );
+  fillDashboardList(
+    dashboardRecentNotes,
+    noteList.slice()
+      .sort((a, b) => new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt))
+      .slice(0, 5)
+      .map((note) => createDashboardListItem(note.title || "Ohne Titel", formatNoteDate(note.updatedAt || note.createdAt), showNotesPage)),
+    "Noch keine Notizen erstellt."
+  );
+  fillDashboardList(
+    dashboardRecentPersons,
+    personList.slice().sort(byDateDesc("createdAt")).slice(0, 5)
+      .map((person) => createDashboardListItem(
+        person.name || "Ohne Namen",
+        person.role || formatNoteDate(person.createdAt),
+        showPersonsPage
+      )),
+    "Noch keine Personen erfasst."
+  );
+  dashboardTopTags.replaceChildren();
+  if (tagCounts.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "dashboard-empty-text";
+    empty.textContent = "Noch keine Tags vergeben.";
+    dashboardTopTags.appendChild(empty);
+  } else {
+    for (const { label, count } of tagCounts.slice(0, 12)) {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "dashboard-tag-chip";
+      chip.textContent = `${label} · ${count}`;
+      chip.title = `Alle Einträge mit dem Tag „${label}“ anzeigen`;
+      chip.addEventListener("click", showSourcesPage);
+      dashboardTopTags.appendChild(chip);
+    }
+  }
+}
+
+function showDashboardPage() {
+  startPage.classList.add("hidden");
+  sourcesPage.classList.add("hidden");
+  notesPage.classList.add("hidden");
+  personsPage.classList.add("hidden");
+  closeNoteEditor();
+  closePersonEditor();
+  dashboardPage.classList.remove("hidden");
+  updateSidebarSelection(showDashboardButton);
+  window.browserAPI.showInternalPage("dashboard");
+  renderDashboard().catch(console.error);
 }
 
 function navigate(input) {
@@ -1216,6 +1366,7 @@ function createTabElement(tab) {
 
 function renderTabs(tabData) {
   activeTabId = tabData.activeTabId;
+  currentTabs = Array.isArray(tabData.tabs) ? tabData.tabs : [];
 
   tabsContainer.replaceChildren();
 
@@ -1333,6 +1484,20 @@ closePersonEditorButton.addEventListener("click", closePersonEditor);
 cancelPersonButton.addEventListener("click", closePersonEditor);
 returnToBrowserFromPersonsButton.addEventListener("click", showBrowserPage);
 personForm.addEventListener("submit", savePerson);
+showDashboardButton.addEventListener("click", showDashboardPage);
+returnToBrowserFromDashboardButton.addEventListener("click", showBrowserPage);
+dashboardNewNoteButton.addEventListener("click", () => { showNotesPage(); openNoteEditor(); });
+dashboardNewPersonButton.addEventListener("click", () => { showPersonsPage(); openPersonEditor(); });
+dashboardSaveSourceButton.addEventListener("click", saveCurrentSource);
+for (const card of dashboardStatCards) {
+  card.addEventListener("click", () => {
+    const target = card.dataset.dashboardTarget;
+    if (target === "sources") showSourcesPage();
+    else if (target === "notes") showNotesPage();
+    else if (target === "persons") showPersonsPage();
+    else showBrowserPage();
+  });
+}
 newNoteButton.addEventListener("click", () => openNoteEditor());
 createFirstNoteButton.addEventListener("click", () => openNoteEditor());
 closeNoteEditorButton.addEventListener("click", closeNoteEditor);
@@ -1447,6 +1612,9 @@ window.browserAPI.onPageUpdated(
       "hidden"
     ) &&
     personsPage.classList.contains(
+      "hidden"
+    ) &&
+    dashboardPage.classList.contains(
       "hidden"
     )
   ) {

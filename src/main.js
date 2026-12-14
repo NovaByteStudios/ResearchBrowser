@@ -1128,7 +1128,8 @@ ipcMain.on(
       "browser",
       "sources",
       "notes",
-      "persons"
+      "persons",
+      "dashboard"
     ];
 
     if (!allowedPages.includes(pageName)) {
@@ -1142,7 +1143,8 @@ ipcMain.on(
     if (
       pageName === "sources" ||
       pageName === "notes" ||
-      pageName === "persons"
+      pageName === "persons" ||
+      pageName === "dashboard"
     ) {
       if (activeTab) {
         const currentChildren =

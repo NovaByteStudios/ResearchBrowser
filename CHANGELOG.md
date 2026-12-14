@@ -16,6 +16,19 @@ Das Projekt verwendet Versionsnummern nach dem Schema `MAJOR.MINOR.PATCH`.
 - Spätere optionale KI-Unterstützung für Quellen- und Dokumentanalyse vorbereiten.
 
 
+## [0.12.0] - 2026-12-14
+
+### Hinzugefügt
+- Dashboard pro Workspace hinzugefügt.
+- Übersichtskarten für geöffnete Tabs, Quellen, Notizen, Personen und eindeutige Tags ergänzt.
+- Listen mit den neuesten Quellen, zuletzt bearbeiteten Notizen und neuesten Personen ergänzt.
+- Anzeige der häufigsten Tags über Quellen, Notizen und Personen ergänzt.
+- Schnellaktionen zum Erstellen einer Notiz oder Person und zum Speichern der aktuellen Seite als Quelle ergänzt.
+
+### Verbessert
+- Die Sidebar wurde um die Bereiche Dashboard und Personen erweitert.
+- Der Browser-Eintrag in der Sidebar besitzt jetzt eine eigene Kennung.
+
 ## [0.11.0] - 2026-12-14
 
 ### Hinzugefügt

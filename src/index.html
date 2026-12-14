@@ -56,7 +56,11 @@
         </div>
 
         <nav class="sidebar-navigation" aria-label="Workspace-Bereiche">
-          <button class="sidebar-button active" type="button">
+          <button id="show-dashboard-button" class="sidebar-button" type="button">
+            <span class="sidebar-icon" aria-hidden="true">▦</span>
+            <span class="sidebar-text">Dashboard</span>
+          </button>
+          <button id="show-browser-button" class="sidebar-button active" type="button">
             <span class="sidebar-icon" aria-hidden="true">⌂</span>
             <span class="sidebar-text">Browser</span>
           </button>
@@ -131,6 +135,67 @@
                 <p>Personen, Unternehmen, Orte und Ereignisse strukturiert verknüpfen.</p>
               </article>
             </div>
+          </div>
+        </section>
+
+        <section id="dashboard-page" class="dashboard-page hidden" aria-labelledby="dashboard-heading">
+          <header class="dashboard-header">
+            <div>
+              <span class="page-eyebrow">Aktiver Workspace</span>
+              <h1 id="dashboard-heading">Dashboard</h1>
+              <p id="dashboard-summary">Übersicht über Tabs, Quellen, Notizen und Personen dieses Workspaces.</p>
+            </div>
+            <button id="return-to-browser-from-dashboard-button" class="secondary-button" type="button">
+              Zurück zum Browser
+            </button>
+          </header>
+
+          <div class="dashboard-stats">
+            <button class="dashboard-stat-card" type="button" data-dashboard-target="browser">
+              <strong id="dashboard-tabs-count">0</strong>
+              <span>Geöffnete Tabs</span>
+            </button>
+            <button class="dashboard-stat-card" type="button" data-dashboard-target="sources">
+              <strong id="dashboard-sources-count">0</strong>
+              <span>Gespeicherte Quellen</span>
+            </button>
+            <button class="dashboard-stat-card" type="button" data-dashboard-target="notes">
+              <strong id="dashboard-notes-count">0</strong>
+              <span>Notizen</span>
+            </button>
+            <button class="dashboard-stat-card" type="button" data-dashboard-target="persons">
+              <strong id="dashboard-persons-count">0</strong>
+              <span>Personen</span>
+            </button>
+            <button class="dashboard-stat-card" type="button" data-dashboard-target="sources">
+              <strong id="dashboard-tags-count">0</strong>
+              <span>Eindeutige Tags</span>
+            </button>
+          </div>
+
+          <div class="dashboard-actions">
+            <button id="dashboard-new-note-button" class="primary-button" type="button">Neue Notiz</button>
+            <button id="dashboard-new-person-button" class="secondary-button" type="button">Neue Person</button>
+            <button id="dashboard-save-source-button" class="secondary-button" type="button">Aktuelle Seite als Quelle speichern</button>
+          </div>
+
+          <div class="dashboard-panels">
+            <section class="dashboard-panel" aria-labelledby="dashboard-recent-sources-heading">
+              <h2 id="dashboard-recent-sources-heading">Neueste Quellen</h2>
+              <div id="dashboard-recent-sources" class="dashboard-list"></div>
+            </section>
+            <section class="dashboard-panel" aria-labelledby="dashboard-recent-notes-heading">
+              <h2 id="dashboard-recent-notes-heading">Zuletzt bearbeitete Notizen</h2>
+              <div id="dashboard-recent-notes" class="dashboard-list"></div>
+            </section>
+            <section class="dashboard-panel" aria-labelledby="dashboard-recent-persons-heading">
+              <h2 id="dashboard-recent-persons-heading">Neueste Personen</h2>
+              <div id="dashboard-recent-persons" class="dashboard-list"></div>
+            </section>
+            <section class="dashboard-panel" aria-labelledby="dashboard-tags-heading">
+              <h2 id="dashboard-tags-heading">Häufigste Tags</h2>
+              <div id="dashboard-top-tags" class="dashboard-tags"></div>
+            </section>
           </div>
         </section>
 
