@@ -19,6 +19,9 @@
         +
       </button>
       <div class="tab-bar-actions">
+        <button id="page-info-button" class="icon-button tab-bar-action-button" type="button" aria-label="Seiteninformationen öffnen" title="Seiteninformationen">
+          <span aria-hidden="true">ⓘ</span>
+        </button>
         <button id="downloads-button" class="icon-button tab-bar-action-button" type="button" aria-label="Downloads öffnen" title="Downloads">
           <span aria-hidden="true">⬇</span>
           <span id="downloads-badge" class="downloads-badge hidden">0</span>
@@ -368,6 +371,61 @@
           </div>
 
           <div id="downloads-list" class="downloads-list" aria-live="polite"></div>
+        </section>
+        <section id="page-info-page" class="resources-page page-info-page hidden" aria-labelledby="page-info-heading">
+          <header class="resources-header">
+            <div>
+              <span class="page-eyebrow">Aktiver Tab</span>
+              <h1 id="page-info-heading">Seiteninformationen</h1>
+              <p>Details, Sicherheit und Anzeige der aktuellen Seite.</p>
+            </div>
+            <button id="return-to-browser-from-page-info-button" class="secondary-button" type="button">Zurück zum Browser</button>
+          </header>
+
+          <div id="page-info-empty-state" class="resources-empty-state">
+            <span class="resources-empty-icon" aria-hidden="true">ⓘ</span>
+            <h2>Keine Seite geöffnet</h2>
+            <p>Öffne zuerst eine Webseite, um ihre Informationen anzuzeigen.</p>
+          </div>
+
+          <div id="page-info-content" class="page-info-content hidden">
+            <article class="page-info-card page-info-identity">
+              <img id="page-info-favicon" class="page-info-favicon hidden" alt="" aria-hidden="true">
+              <span id="page-info-favicon-placeholder" class="page-info-favicon-placeholder" aria-hidden="true">◉</span>
+              <div>
+                <h2 id="page-info-title">Unbenannte Seite</h2>
+                <p id="page-info-domain"></p>
+                <span id="page-info-security" class="page-info-security"></span>
+              </div>
+            </article>
+
+            <dl class="page-info-details">
+              <div><dt>URL</dt><dd id="page-info-url"></dd></div>
+              <div><dt>Origin</dt><dd id="page-info-origin"></dd></div>
+              <div><dt>Protokoll</dt><dd id="page-info-protocol"></dd></div>
+              <div><dt>Status</dt><dd id="page-info-status"></dd></div>
+            </dl>
+
+            <article class="page-info-card page-info-zoom">
+              <div>
+                <h2>Anzeigengröße</h2>
+                <p>Zoomstufe der aktuellen Seite.</p>
+              </div>
+              <div class="page-info-zoom-controls">
+                <button id="zoom-out-button" class="icon-button" type="button" aria-label="Verkleinern" title="Verkleinern">−</button>
+                <strong id="page-info-zoom">100 %</strong>
+                <button id="zoom-in-button" class="icon-button" type="button" aria-label="Vergrößern" title="Vergrößern">+</button>
+                <button id="zoom-reset-button" class="secondary-button" type="button">Zurücksetzen</button>
+              </div>
+            </article>
+
+            <div class="page-info-actions">
+              <button id="copy-page-url-button" class="primary-button" type="button">URL kopieren</button>
+              <button id="save-source-from-info-button" class="secondary-button" type="button">Als Quelle speichern</button>
+              <button id="open-page-in-new-tab-button" class="secondary-button" type="button">In neuem Tab öffnen</button>
+              <button id="reload-from-info-button" class="secondary-button" type="button">Neu laden</button>
+            </div>
+          </div>
         </section>
         <div id="source-tag-editor" class="source-tag-editor hidden" role="dialog" aria-modal="true" aria-labelledby="source-tag-editor-heading">
           <div class="source-tag-editor-panel">

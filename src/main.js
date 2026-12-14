@@ -1025,6 +1025,66 @@ ipcMain.handle(
   }
 );
 
+ipcMain.handle("browser:get-page-info", async () => {
+  const activeTab = tabs.get(activeTabId);
+  if (!activeTab || !activeTab.url) {
+    return { success: false, error: "Keine Seite geöffnet." };
+  }
+  const webContents = activeTab.view.webContents;
+  let parsedUrl = null;
+  try { parsedUrl = new URL(activeTab.url); } catch (error) {}
+  let favicon = "";
+  if (!webContents.isDestroyed()) {
+    try {
+      favicon = await webContents.executeJavaScript(
+        "(() => { const link = document.querySelector('link[rel~=\"icon\"]'); return link ? link.href : ''; })()"
+      );
+    } catch (error) {}
+  }
+  let canGoBack = false;
+  let canGoForward = false;
+  try {
+    canGoBack = webContents.navigationHistory.canGoBack();
+    canGoForward = webContents.navigationHistory.canGoForward();
+  } catch (error) {}
+  const protocol = parsedUrl ? parsedUrl.protocol : "";
+  return {
+    success: true,
+    title: activeTab.title || "Neuer Tab",
+    url: activeTab.url,
+    domain: parsedUrl ? parsedUrl.hostname : "",
+    origin: parsedUrl ? parsedUrl.origin : "",
+    protocol,
+    isSecure: protocol === "https:",
+    favicon: String(favicon || ""),
+    isLoading: Boolean(activeTab.isLoading),
+    canGoBack,
+    canGoForward,
+    zoomFactor: webContents.isDestroyed() ? 1 : webContents.getZoomFactor()
+  };
+});
+
+ipcMain.handle("browser:set-zoom", (_event, zoomFactor) => {
+  const activeTab = tabs.get(activeTabId);
+  if (!activeTab || activeTab.view.webContents.isDestroyed()) {
+    return { success: false, error: "Keine Seite geöffnet." };
+  }
+  const factor = Math.max(0.25, Math.min(5, Number(zoomFactor) || 1));
+  activeTab.view.webContents.setZoomFactor(factor);
+  return { success: true, zoomFactor: factor };
+});
+
+ipcMain.handle("browser:open-current-in-new-tab", () => {
+  const activeTab = tabs.get(activeTabId);
+  if (!activeTab?.url) {
+    return { success: false, error: "Keine Seite geöffnet." };
+  }
+  const newTab = createTab();
+  if (!newTab) return { success: false, error: "Neuer Tab konnte nicht erstellt werden." };
+  loadUrlInTab(newTab, activeTab.url);
+  return { success: true };
+});
+
 function serializeDownload(record) {
   const { workspaceId, ...download } = record;
   return download;
@@ -1327,7 +1387,8 @@ ipcMain.on(
       "notes",
       "persons",
       "dashboard",
-      "downloads"
+      "downloads",
+      "page-info"
     ];
 
     if (!allowedPages.includes(pageName)) {
@@ -1343,7 +1404,8 @@ ipcMain.on(
       pageName === "notes" ||
       pageName === "persons" ||
       pageName === "dashboard" ||
-      pageName === "downloads"
+      pageName === "downloads" ||
+      pageName === "page-info"
     ) {
       if (activeTab) {
         const currentChildren =

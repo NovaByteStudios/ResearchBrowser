@@ -16,6 +16,16 @@ Das Projekt verwendet Versionsnummern nach dem Schema `MAJOR.MINOR.PATCH`.
 - Spätere optionale KI-Unterstützung für Quellen- und Dokumentanalyse vorbereiten.
 
 
+## [0.14.0] - 2026-12-14
+
+### Hinzugefügt
+- Seiteninformationen für den aktiven Tab hinzugefügt.
+- Info-Button in der Tableiste ergänzt.
+- Anzeige von Titel, Domain, URL, Origin, Protokoll, Ladezustand und Favicon ergänzt.
+- Anzeige der Verbindungsart (HTTPS oder unverschlüsselt) ergänzt.
+- Zoomsteuerung für die aktuelle Seite mit Verkleinern, Vergrößern und Zurücksetzen ergänzt.
+- Aktionen zum Kopieren der URL, Speichern als Quelle, Öffnen in neuem Tab und Neuladen ergänzt.
+
 ## [0.13.0] - 2026-12-14
 
 ### Hinzugefügt

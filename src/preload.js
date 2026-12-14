@@ -111,6 +111,10 @@ updatePerson: (
   );
 },
 
+getPageInfo: () => ipcRenderer.invoke("browser:get-page-info"),
+setZoom: (zoomFactor) => ipcRenderer.invoke("browser:set-zoom", zoomFactor),
+openCurrentInNewTab: () => ipcRenderer.invoke("browser:open-current-in-new-tab"),
+
 loadDownloads: () => ipcRenderer.invoke("downloads:load"),
 cancelDownload: (downloadId) => ipcRenderer.invoke("downloads:cancel", downloadId),
 pauseDownload: (downloadId) => ipcRenderer.invoke("downloads:pause", downloadId),

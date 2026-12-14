@@ -166,6 +166,30 @@ const downloadsList = document.querySelector("#downloads-list");
 const clearFinishedDownloadsButton = document.querySelector("#clear-finished-downloads-button");
 const returnToBrowserFromDownloadsButton = document.querySelector("#return-to-browser-from-downloads-button");
 let currentDownloads = [];
+const pageInfoButton = document.querySelector("#page-info-button");
+const pageInfoPage = document.querySelector("#page-info-page");
+const pageInfoEmptyState = document.querySelector("#page-info-empty-state");
+const pageInfoContent = document.querySelector("#page-info-content");
+const pageInfoTitle = document.querySelector("#page-info-title");
+const pageInfoDomain = document.querySelector("#page-info-domain");
+const pageInfoSecurity = document.querySelector("#page-info-security");
+const pageInfoUrl = document.querySelector("#page-info-url");
+const pageInfoOrigin = document.querySelector("#page-info-origin");
+const pageInfoProtocol = document.querySelector("#page-info-protocol");
+const pageInfoStatus = document.querySelector("#page-info-status");
+const pageInfoFavicon = document.querySelector("#page-info-favicon");
+const pageInfoFaviconPlaceholder = document.querySelector("#page-info-favicon-placeholder");
+const pageInfoZoom = document.querySelector("#page-info-zoom");
+const returnToBrowserFromPageInfoButton = document.querySelector("#return-to-browser-from-page-info-button");
+const zoomOutButton = document.querySelector("#zoom-out-button");
+const zoomInButton = document.querySelector("#zoom-in-button");
+const zoomResetButton = document.querySelector("#zoom-reset-button");
+const copyPageUrlButton = document.querySelector("#copy-page-url-button");
+const saveSourceFromInfoButton = document.querySelector("#save-source-from-info-button");
+const openPageInNewTabButton = document.querySelector("#open-page-in-new-tab-button");
+const reloadFromInfoButton = document.querySelector("#reload-from-info-button");
+let currentPageInfo = null;
+let currentZoomFactor = 1;
 
 let activeTabId = null;
 let currentTabs = [];
@@ -611,6 +635,7 @@ function showSourcesPage() {
   personsPage.classList.add("hidden");
   dashboardPage.classList.add("hidden");
   downloadsPage.classList.add("hidden");
+  pageInfoPage.classList.add("hidden");
   closeNoteEditor();
   closePersonEditor();
   sourcesPage.classList.remove("hidden");
@@ -631,6 +656,7 @@ function showBrowserPage() {
   personsPage.classList.add("hidden");
   dashboardPage.classList.add("hidden");
   downloadsPage.classList.add("hidden");
+  pageInfoPage.classList.add("hidden");
   closeNoteEditor();
   closePersonEditor();
 
@@ -871,6 +897,7 @@ function showNotesPage() {
   personsPage.classList.add("hidden");
   dashboardPage.classList.add("hidden");
   downloadsPage.classList.add("hidden");
+  pageInfoPage.classList.add("hidden");
   closePersonEditor();
   notesPage.classList.remove("hidden");
   updateSidebarSelection(showNotesButton);
@@ -1077,6 +1104,7 @@ function showPersonsPage() {
   notesPage.classList.add("hidden");
   dashboardPage.classList.add("hidden");
   downloadsPage.classList.add("hidden");
+  pageInfoPage.classList.add("hidden");
   closeNoteEditor();
   personsPage.classList.remove("hidden");
   updateSidebarSelection(showPersonsButton);
@@ -1237,6 +1265,7 @@ function showDashboardPage() {
   notesPage.classList.add("hidden");
   personsPage.classList.add("hidden");
   downloadsPage.classList.add("hidden");
+  pageInfoPage.classList.add("hidden");
   closeNoteEditor();
   closePersonEditor();
   dashboardPage.classList.remove("hidden");
@@ -1360,12 +1389,67 @@ function showDownloadsPage() {
   notesPage.classList.add("hidden");
   personsPage.classList.add("hidden");
   dashboardPage.classList.add("hidden");
+  pageInfoPage.classList.add("hidden");
   closeNoteEditor();
   closePersonEditor();
   downloadsPage.classList.remove("hidden");
   updateSidebarSelection(showDownloadsButton);
   window.browserAPI.showInternalPage("downloads");
   renderDownloads().catch(console.error);
+}
+
+function updateZoomDisplay() {
+  pageInfoZoom.textContent = Math.round(currentZoomFactor * 100) + " %";
+}
+
+async function changeZoom(delta) {
+  const nextFactor = Math.max(0.25, Math.min(5, Math.round((currentZoomFactor + delta) * 100) / 100));
+  const result = await window.browserAPI.setZoom(nextFactor);
+  if (result && result.success) {
+    currentZoomFactor = result.zoomFactor;
+    updateZoomDisplay();
+  } else if (result?.error) {
+    window.alert(result.error);
+  }
+}
+
+async function renderPageInfo() {
+  const info = await window.browserAPI.getPageInfo();
+  currentPageInfo = info && info.success ? info : null;
+  const hasPage = Boolean(currentPageInfo?.url);
+  pageInfoEmptyState.classList.toggle("hidden", hasPage);
+  pageInfoContent.classList.toggle("hidden", !hasPage);
+  if (!hasPage) return;
+  currentZoomFactor = Number(info.zoomFactor) || 1;
+  updateZoomDisplay();
+  pageInfoTitle.textContent = info.title || "Unbenannte Seite";
+  pageInfoDomain.textContent = info.domain || "Unbekannte Domain";
+  pageInfoUrl.textContent = info.url;
+  pageInfoOrigin.textContent = info.origin || "—";
+  pageInfoProtocol.textContent = info.protocol || "—";
+  pageInfoStatus.textContent = info.isLoading ? "Seite wird geladen" : "Seite geladen";
+  pageInfoSecurity.textContent = info.isSecure ? "Sichere Verbindung (HTTPS)" : "Unverschlüsselte Verbindung";
+  pageInfoSecurity.classList.toggle("page-info-security-secure", Boolean(info.isSecure));
+  pageInfoSecurity.classList.toggle("page-info-security-insecure", !info.isSecure);
+  const hasFavicon = Boolean(info.favicon);
+  pageInfoFavicon.classList.toggle("hidden", !hasFavicon);
+  pageInfoFaviconPlaceholder.classList.toggle("hidden", hasFavicon);
+  if (hasFavicon) pageInfoFavicon.src = info.favicon;
+}
+
+function showPageInfoPage() {
+  startPage.classList.add("hidden");
+  sourcesPage.classList.add("hidden");
+  notesPage.classList.add("hidden");
+  personsPage.classList.add("hidden");
+  dashboardPage.classList.add("hidden");
+  downloadsPage.classList.add("hidden");
+  closeNoteEditor();
+  closePersonEditor();
+  pageInfoPage.classList.remove("hidden");
+  updateSidebarSelection(null);
+  window.browserAPI.showInternalPage("page-info");
+  renderPageInfo().catch(console.error);
 }
 
 function navigate(input) {
@@ -1626,6 +1710,35 @@ returnToBrowserFromDashboardButton.addEventListener("click", showBrowserPage);
 dashboardNewNoteButton.addEventListener("click", () => { showNotesPage(); openNoteEditor(); });
 dashboardNewPersonButton.addEventListener("click", () => { showPersonsPage(); openPersonEditor(); });
 dashboardSaveSourceButton.addEventListener("click", saveCurrentSource);
+pageInfoButton.addEventListener("click", showPageInfoPage);
+returnToBrowserFromPageInfoButton.addEventListener("click", showBrowserPage);
+zoomOutButton.addEventListener("click", () => changeZoom(-0.1));
+zoomInButton.addEventListener("click", () => changeZoom(0.1));
+zoomResetButton.addEventListener("click", async () => {
+  const result = await window.browserAPI.setZoom(1);
+  if (result?.success) { currentZoomFactor = 1; updateZoomDisplay(); }
+});
+copyPageUrlButton.addEventListener("click", async () => {
+  if (!currentPageInfo?.url) return;
+  await navigator.clipboard.writeText(currentPageInfo.url);
+  const previousLabel = copyPageUrlButton.textContent;
+  copyPageUrlButton.textContent = "URL kopiert";
+  window.setTimeout(() => { copyPageUrlButton.textContent = previousLabel; }, 1600);
+});
+saveSourceFromInfoButton.addEventListener("click", saveCurrentSource);
+openPageInNewTabButton.addEventListener("click", async () => {
+  const result = await window.browserAPI.openCurrentInNewTab();
+  if (result?.success) showBrowserPage();
+  else window.alert(result?.error || "Die Seite konnte nicht in einem neuen Tab geöffnet werden.");
+});
+reloadFromInfoButton.addEventListener("click", () => {
+  showBrowserPage();
+  window.browserAPI.reload();
+});
+pageInfoFavicon.addEventListener("error", () => {
+  pageInfoFavicon.classList.add("hidden");
+  pageInfoFaviconPlaceholder.classList.remove("hidden");
+});
 showDownloadsButton.addEventListener("click", showDownloadsPage);
 downloadsButton.addEventListener("click", showDownloadsPage);
 returnToBrowserFromDownloadsButton.addEventListener("click", showBrowserPage);
@@ -1764,6 +1877,9 @@ window.browserAPI.onPageUpdated(
       "hidden"
     ) &&
     downloadsPage.classList.contains(
+      "hidden"
+    ) &&
+    pageInfoPage.classList.contains(
       "hidden"
     )
   ) {
