@@ -1,8 +1,8 @@
 # Research Browser
 
-Research Browser ist eine workspacebasierte Desktop-Anwendung für strukturierte Online-Recherche. Die Anwendung verbindet einen integrierten Browser mit getrennten Arbeitsbereichen, dauerhafter Tab-Speicherung, Quellenverwaltung und Notizen.
+Research Browser ist eine workspacebasierte Desktop-Anwendung für strukturierte Online-Recherche. Die Anwendung verbindet einen integrierten Browser mit getrennten Arbeitsbereichen, dauerhafter Tab-Speicherung, Quellenverwaltung, Notizen, Personenverwaltung und einem Dashboard.
 
-**Aktueller Entwicklungsstand:** Version `0.10.2`
+**Aktueller Entwicklungsstand:** Version `0.12.0`
 
 ## Ziel des Projekts
 
@@ -16,6 +16,8 @@ Jeder Workspace besitzt eigene:
 - Notizen
 - Verknüpfungen zwischen Notizen und Quellen
 - Notiz-Tags
+- Personen mit Rolle, Beschreibung, Webseite und Tags
+- Dashboard-Übersicht über alle Inhalte des Workspaces
 
 Alle derzeit unterstützten Anwendungsdaten werden lokal gespeichert.
 
@@ -26,7 +28,7 @@ Alle derzeit unterstützten Anwendungsdaten werden lokal gespeichert.
 - eigenständige Electron-Anwendung
 - Start über `npm start`
 - Browserfenster mit eigener Titelleiste und Seitenleiste
-- interne Ansichten für Browser, Quellen und Notizen
+- interne Ansichten für Dashboard, Browser, Quellen, Notizen und Personen
 - responsive Oberfläche für unterschiedliche Fenstergrößen
 
 ### Browser
@@ -45,7 +47,7 @@ Alle derzeit unterstützten Anwendungsdaten werden lokal gespeichert.
 - `Cmd/Ctrl + W`: aktiven Tab schließen
 - `Cmd/Ctrl + L`: Adressleiste fokussieren
 - `Cmd/Ctrl + R`: aktive Webseite neu laden
-- `Escape`: geöffneten Notizeditor schließen
+- `Escape`: geöffneten Notiz- oder Personeneditor schließen
 
 ### Workspaces
 
@@ -87,6 +89,29 @@ Alle derzeit unterstützten Anwendungsdaten werden lokal gespeichert.
 - Quellenverknüpfung bearbeiten oder entfernen
 - bestehende Notizen ohne Quellenverknüpfung weiterhin laden
 
+### Dashboard
+
+- Übersichtskarten für geöffnete Tabs, Quellen, Notizen, Personen und eindeutige Tags
+- neueste Quellen direkt im Browser öffnen
+- zuletzt bearbeitete Notizen und neueste Personen anzeigen
+- häufigste Tags aus Quellen, Notizen und Personen anzeigen
+- Schnellaktionen für neue Notiz, neue Person und „Quelle speichern“
+
+### Personenverwaltung
+
+- Personen dauerhaft und getrennt pro Workspace speichern
+- Name, Rolle/Bezeichnung, Beschreibung, optionale Webseite und Tags erfassen
+- Personen alphabetisch auf Karten anzeigen
+- Webseiten von Personen direkt im Browser öffnen
+- Personen nach Sicherheitsabfrage löschen
+- Personen beim Löschen eines Workspace mit entfernen
+
+### Tags für Quellen
+
+- Tags auf Quellenkarten als Chips anzeigen
+- Tags nachträglich über einen eigenen Editor bearbeiten oder entfernen
+- doppelte Tags unabhängig von Groß- und Kleinschreibung verhindern
+
 ### Tags für Notizen
 
 - mehrere Tags über eine kommagetrennte Eingabe erfassen
@@ -105,6 +130,7 @@ Research Browser speichert die Anwendungsdaten im Electron-Ordner `userData`. Di
 - `workspace-data.json`: geöffnete Tabs und aktiver Tab je Workspace
 - `source-data.json`: gespeicherte Quellen je Workspace
 - `note-data.json`: gespeicherte Notizen, Quellenverknüpfungen und Tags je Workspace
+- `person-data.json`: gespeicherte Personen, Rollen, Beschreibungen, Webseiten und Tags je Workspace
 
 Die JSON-Dateien gehören nicht in das Git-Repository, da sie persönliche lokale Anwendungsdaten enthalten.
 
@@ -113,8 +139,8 @@ Die JSON-Dateien gehören nicht in das Git-Repository, da sie persönliche lokal
 - Workspace-Daten werden lokal gespeichert.
 - Jeder Workspace verwendet eine eigene persistente Chromium-Partition.
 - Cookies und Website-Sitzungen verschiedener Workspaces bleiben getrennt.
-- Notizen und Quellen werden anhand der Workspace-ID getrennt gespeichert.
-- Beim Löschen eines Workspace werden die zugehörigen gespeicherten Tabs, Quellen und Notizen entfernt.
+- Notizen, Quellen und Personen werden anhand der Workspace-ID getrennt gespeichert.
+- Beim Löschen eines Workspace werden die zugehörigen gespeicherten Tabs, Quellen, Notizen und Personen entfernt.
 - Research Browser besitzt derzeit keine Cloud-Synchronisierung.
 
 ## Projektstruktur
@@ -125,6 +151,7 @@ research-browser/
 │   ├── index.html
 │   ├── main.js
 │   ├── note-storage.js
+│   ├── person-storage.js
 │   ├── preload.js
 │   ├── renderer.js
 │   ├── source-storage.js
@@ -146,12 +173,12 @@ research-browser/
 
 - `src/main.js`: Electron-Hauptprozess, Fensterverwaltung, Browser-Tabs, WebContentsViews, Workspace-Wechsel und IPC-Handler
 - `src/preload.js`: sichere Schnittstelle zwischen Renderer und Electron-Hauptprozess
-- `src/renderer.js`: Benutzeroberfläche der Browser-, Quellen- und Notizansicht
+- `src/renderer.js`: Benutzeroberfläche der Dashboard-, Browser-, Quellen-, Notiz- und Personenansicht
 
 ### Browseroberfläche
 
 - `src/index.html`: Struktur der Hauptoberfläche, internen Ansichten und Formulare
-- `src/styles.css`: Gestaltung der Browseroberfläche, Quellenkarten, Notizkarten und Tag-Chips
+- `src/styles.css`: Gestaltung der Browseroberfläche, des Dashboards, der Quellen-, Notiz- und Personenkarten sowie der Tag-Chips
 
 ### Workspace-Auswahl
 
@@ -164,6 +191,7 @@ research-browser/
 - `src/workspace-storage.js`: Speicherung und Wiederherstellung der geöffneten Tabs je Workspace
 - `src/source-storage.js`: Speicherung, Laden und Löschen von Quellen je Workspace
 - `src/note-storage.js`: Speicherung, Bearbeitung und Löschung von Notizen je Workspace
+- `src/person-storage.js`: Speicherung, Bearbeitung und Löschung von Personen je Workspace
 - `src/tag-utils.js`: gemeinsame Bereinigung und Normalisierung von Tags
 
 ### Projektdateien
@@ -222,6 +250,7 @@ node --check src/workspace.js
 node --check src/workspace-storage.js
 node --check src/source-storage.js
 node --check src/note-storage.js
+node --check src/person-storage.js
 node --check src/tag-utils.js
 ```
 
@@ -239,6 +268,8 @@ Bei einer erfolgreichen Syntaxprüfung gibt Node.js normalerweise keine Meldung 
 - Notiz direkt aus einer Quellenkarte erstellen
 - Tags erstellen, bearbeiten und vollständig entfernen
 - doppelte Tags mit unterschiedlicher Groß- und Kleinschreibung testen
+- Person erstellen, bearbeiten, Webseite öffnen und löschen
+- Dashboard-Übersicht und Schnellaktionen prüfen
 - Daten in mindestens zwei Workspaces auf korrekte Trennung prüfen
 
 ## Versionsverwaltung
@@ -253,6 +284,8 @@ Beispiele:
 
 - `0.10.1`: Notizen mit Quellen verknüpft
 - `0.10.2`: Tags für Notizen hinzugefügt
+- `0.11.0`: Personenverwaltung hinzugefügt
+- `0.12.0`: Dashboard hinzugefügt
 
 Vor jedem Commit gilt:
 
@@ -269,8 +302,7 @@ Commit-Nachrichten verwenden dieses Format:
 
 ## Nächste geplante Schritte
 
-- Tags für gespeicherte Quellen
-- Quellen und Notizen nach Tags filtern
+- Quellen, Notizen und Personen durchsuchen und nach Tags filtern
 - Quellen und Notizen durchsuchen
 - Prüfstatus und Bewertung für Quellen
 - verbesserte Sortiermöglichkeiten
@@ -283,7 +315,6 @@ Commit-Nachrichten verwenden dieses Format:
 - keine Zusammenarbeit mit mehreren Personen
 - keine automatische Quellenbewertung
 - keine vollständige Volltextsuche
-- keine Tags für Quellen
 - kein Datenexport
 - keine Installationspakete für die Veröffentlichung
 
