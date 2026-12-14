@@ -68,6 +68,10 @@
             <span class="sidebar-icon" aria-hidden="true">✎</span>
             <span class="sidebar-text">Notizen</span>
           </button>
+          <button id="show-persons-button" class="sidebar-button" type="button">
+            <span class="sidebar-icon" aria-hidden="true">👤</span>
+            <span class="sidebar-text">Personen</span>
+          </button>
           <button class="sidebar-button" type="button">
             <span class="sidebar-icon" aria-hidden="true">◷</span>
             <span class="sidebar-text">Timeline</span>
@@ -208,6 +212,66 @@
                 <div class="note-form-actions">
                   <button id="cancel-note-button" class="secondary-button" type="button">Abbrechen</button>
                   <button id="save-note-button" class="primary-button" type="submit">Speichern</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+        <section id="persons-page" class="persons-page hidden" aria-labelledby="persons-heading">
+          <header class="persons-header">
+            <div>
+              <span class="page-eyebrow">Aktiver Workspace</span>
+              <h1 id="persons-heading">Personen</h1>
+              <p>Wichtige Personen deiner Recherche mit Rolle, Beschreibung und Tags.</p>
+            </div>
+            <div class="persons-header-actions">
+              <button id="new-person-button" class="primary-button" type="button">Neue Person</button>
+              <button id="return-to-browser-from-persons-button" class="secondary-button" type="button">Zurück zum Browser</button>
+            </div>
+          </header>
+
+          <div id="persons-empty-state" class="persons-empty-state">
+            <span class="persons-empty-icon" aria-hidden="true">👤</span>
+            <h2>Noch keine Personen erfasst</h2>
+            <p>Erfasse deine erste Person und halte Rolle, Beschreibung und Tags fest.</p>
+            <button id="create-first-person-button" class="primary-button" type="button">Erste Person erstellen</button>
+          </div>
+
+          <div id="persons-list" class="persons-list" aria-live="polite"></div>
+
+          <div id="person-editor" class="note-editor person-editor hidden" role="dialog" aria-modal="true" aria-labelledby="person-editor-heading">
+            <div class="note-editor-panel person-editor-panel">
+              <header class="note-editor-header">
+                <div>
+                  <span class="page-eyebrow">Personeneditor</span>
+                  <h2 id="person-editor-heading">Neue Person</h2>
+                </div>
+                <button id="close-person-editor-button" class="icon-button" type="button" aria-label="Personeneditor schließen" title="Schließen">×</button>
+              </header>
+
+              <form id="person-form" class="note-form person-form">
+                <input id="person-id" type="hidden">
+                <label for="person-name">Name</label>
+                <input id="person-name" name="name" type="text" maxlength="120" placeholder="Name der Person" autocomplete="off" required>
+
+                <label for="person-role">Rolle / Bezeichnung</label>
+                <input id="person-role" name="role" type="text" maxlength="120" placeholder="Zum Beispiel: Historikerin, Firmengründer, Zeitzeuge" autocomplete="off">
+
+                <label for="person-url">Webseite (optional)</label>
+                <input id="person-url" name="url" type="text" maxlength="300" placeholder="https://example.org" autocomplete="off" spellcheck="false">
+
+                <label for="person-tags">Tags</label>
+                <input id="person-tags" name="tags" type="text" maxlength="300" placeholder="Zum Beispiel: Geschichte, wichtig" autocomplete="off" spellcheck="false" aria-describedby="person-tags-help">
+                <p id="person-tags-help" class="note-field-help">
+                  Optional: Trenne mehrere Tags mit Kommas.
+                </p>
+
+                <label for="person-description">Beschreibung</label>
+                <textarea id="person-description" name="description" rows="6" placeholder="Warum ist diese Person für die Recherche wichtig ..."></textarea>
+                <p id="person-form-error" class="note-form-error hidden" role="alert"></p>
+                <div class="note-form-actions">
+                  <button id="cancel-person-button" class="secondary-button" type="button">Abbrechen</button>
+                  <button id="save-person-button" class="primary-button" type="submit">Speichern</button>
                 </div>
               </form>
             </div>

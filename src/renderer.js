@@ -121,6 +121,25 @@ const createFirstNoteButton = document.querySelector("#create-first-note-button"
 const closeNoteEditorButton = document.querySelector("#close-note-editor-button");
 const cancelNoteButton = document.querySelector("#cancel-note-button");
 const returnToBrowserFromNotesButton = document.querySelector("#return-to-browser-from-notes-button");
+const showPersonsButton = document.querySelector("#show-persons-button");
+const personsPage = document.querySelector("#persons-page");
+const personsEmptyState = document.querySelector("#persons-empty-state");
+const personsList = document.querySelector("#persons-list");
+const personEditor = document.querySelector("#person-editor");
+const personEditorHeading = document.querySelector("#person-editor-heading");
+const personForm = document.querySelector("#person-form");
+const personIdInput = document.querySelector("#person-id");
+const personNameInput = document.querySelector("#person-name");
+const personRoleInput = document.querySelector("#person-role");
+const personUrlInput = document.querySelector("#person-url");
+const personTagsInput = document.querySelector("#person-tags");
+const personDescriptionInput = document.querySelector("#person-description");
+const personFormError = document.querySelector("#person-form-error");
+const newPersonButton = document.querySelector("#new-person-button");
+const createFirstPersonButton = document.querySelector("#create-first-person-button");
+const closePersonEditorButton = document.querySelector("#close-person-editor-button");
+const cancelPersonButton = document.querySelector("#cancel-person-button");
+const returnToBrowserFromPersonsButton = document.querySelector("#return-to-browser-from-persons-button");
 
 let activeTabId = null;
 let editingSourceForTags = null;
@@ -562,7 +581,9 @@ function updateSidebarSelection(
 function showSourcesPage() {
   startPage.classList.add("hidden");
   notesPage.classList.add("hidden");
+  personsPage.classList.add("hidden");
   closeNoteEditor();
+  closePersonEditor();
   sourcesPage.classList.remove("hidden");
 
   updateSidebarSelection(
@@ -578,7 +599,9 @@ function showSourcesPage() {
 function showBrowserPage() {
   sourcesPage.classList.add("hidden");
   notesPage.classList.add("hidden");
+  personsPage.classList.add("hidden");
   closeNoteEditor();
+  closePersonEditor();
 
   updateSidebarSelection(
     browserSidebarButton
@@ -814,6 +837,8 @@ async function renderNotes() {
 function showNotesPage() {
   startPage.classList.add("hidden");
   sourcesPage.classList.add("hidden");
+  personsPage.classList.add("hidden");
+  closePersonEditor();
   notesPage.classList.remove("hidden");
   updateSidebarSelection(showNotesButton);
   window.browserAPI.showInternalPage("notes");
@@ -877,6 +902,182 @@ async function saveNote(event) {
     console.error(error);
     noteFormError.textContent = "Die Notiz konnte nicht gespeichert werden.";
     noteFormError.classList.remove("hidden");
+  }
+}
+
+function closePersonEditor() {
+  if (!personEditor) return;
+  personEditor.classList.add("hidden");
+  personForm.reset();
+  personIdInput.value = "";
+  personFormError.textContent = "";
+  personFormError.classList.add("hidden");
+}
+
+function openPersonEditor(person = null) {
+  personForm.reset();
+  personFormError.classList.add("hidden");
+  personFormError.textContent = "";
+  if (person) {
+    personEditorHeading.textContent = "Person bearbeiten";
+    personIdInput.value = person.id;
+    personNameInput.value = person.name || "";
+    personRoleInput.value = person.role || "";
+    personUrlInput.value = person.url || "";
+    personTagsInput.value = Array.isArray(person.tags) ? person.tags.join(", ") : "";
+    personDescriptionInput.value = person.description || "";
+  } else {
+    personEditorHeading.textContent = "Neue Person";
+    personIdInput.value = "";
+  }
+  personEditor.classList.remove("hidden");
+  personNameInput.focus();
+}
+
+function getPersonInitials(name) {
+  return String(name || "?")
+    .trim()
+    .split(/\s+/)
+    .map((part) => part.charAt(0))
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("")
+    .toLocaleUpperCase("de-DE") || "?";
+}
+
+async function removePerson(person) {
+  if (!window.confirm(`Person „${person.name || "Ohne Namen"}“ wirklich löschen?`)) return;
+  const result = await window.browserAPI.deletePerson(person.id);
+  if (result && result.success === false) throw new Error(result.error || "Löschen fehlgeschlagen");
+  await renderPersons();
+}
+
+function createPersonCard(person) {
+  const card = document.createElement("article");
+  card.className = "person-card";
+  const header = document.createElement("div");
+  header.className = "person-card-header";
+  const avatar = document.createElement("span");
+  avatar.className = "person-avatar";
+  avatar.setAttribute("aria-hidden", "true");
+  avatar.textContent = getPersonInitials(person.name);
+  const heading = document.createElement("div");
+  heading.className = "person-card-heading";
+  const name = document.createElement("h2");
+  name.className = "person-name";
+  name.textContent = person.name || "Ohne Namen";
+  heading.appendChild(name);
+  if (person.role) {
+    const role = document.createElement("span");
+    role.className = "person-role";
+    role.textContent = person.role;
+    heading.appendChild(role);
+  }
+  header.append(avatar, heading);
+  const description = document.createElement("p");
+  description.className = "person-description";
+  description.textContent = person.description || "Keine Beschreibung hinterlegt.";
+  description.classList.toggle("person-description-empty", !person.description);
+  const tagsContainer = document.createElement("div");
+  tagsContainer.className = "person-tags";
+  const personTags = Array.isArray(person.tags) ? person.tags : [];
+  for (const tag of personTags) {
+    const tagElement = document.createElement("span");
+    tagElement.className = "person-tag";
+    tagElement.textContent = tag;
+    tagsContainer.appendChild(tagElement);
+  }
+  tagsContainer.classList.toggle("hidden", personTags.length === 0);
+  const date = document.createElement("span");
+  date.className = "person-updated-date";
+  date.textContent = "Bearbeitet am " + formatNoteDate(person.updatedAt || person.createdAt);
+  const actions = document.createElement("div");
+  actions.className = "person-card-actions";
+  if (person.url) {
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "note-action-button person-open-button";
+    open.textContent = "Webseite öffnen";
+    open.title = person.url;
+    open.addEventListener("click", async () => {
+      const result = await window.browserAPI.openSource(person.url);
+      if (result && result.success) {
+        showBrowserPage();
+      } else {
+        window.alert(result?.error || "Die Webseite konnte nicht geöffnet werden.");
+      }
+    });
+    actions.appendChild(open);
+  }
+  const edit = document.createElement("button");
+  edit.type = "button";
+  edit.className = "note-action-button note-edit-button";
+  edit.textContent = "Bearbeiten";
+  edit.addEventListener("click", () => openPersonEditor(person));
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "note-action-button note-delete-button";
+  remove.textContent = "Löschen";
+  remove.addEventListener("click", () => removePerson(person).catch((error) => {
+    console.error(error);
+    window.alert("Die Person konnte nicht gelöscht werden.");
+  }));
+  actions.append(edit, remove);
+  card.append(header, description, tagsContainer, date, actions);
+  return card;
+}
+
+async function renderPersons() {
+  personsList.replaceChildren();
+  const persons = await window.browserAPI.loadPersons();
+  const personList = Array.isArray(persons) ? persons : [];
+  personsEmptyState.classList.toggle("hidden", personList.length > 0);
+  personList
+    .slice()
+    .sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "de-DE"))
+    .forEach((person) => personsList.appendChild(createPersonCard(person)));
+}
+
+function showPersonsPage() {
+  startPage.classList.add("hidden");
+  sourcesPage.classList.add("hidden");
+  notesPage.classList.add("hidden");
+  closeNoteEditor();
+  personsPage.classList.remove("hidden");
+  updateSidebarSelection(showPersonsButton);
+  window.browserAPI.showInternalPage("persons");
+  renderPersons().catch(console.error);
+}
+
+async function savePerson(event) {
+  event.preventDefault();
+  const name = personNameInput.value.trim();
+  const role = personRoleInput.value.trim();
+  const url = personUrlInput.value.trim();
+  const description = personDescriptionInput.value.trim();
+  const tags = personTagsInput.value
+    .split(",")
+    .map((tag) => tag.trim())
+    .filter((tag) => tag !== "");
+  if (!name) {
+    personFormError.textContent = "Bitte gib einen Namen ein.";
+    personFormError.classList.remove("hidden");
+    return;
+  }
+  const id = personIdInput.value;
+  try {
+    const result = id
+      ? await window.browserAPI.updatePerson(id, { name, role, url, description, tags })
+      : await window.browserAPI.createPerson({ name, role, url, description, tags });
+    if (!result || result.success === false) {
+      throw new Error(result && result.error ? result.error : "Speichern fehlgeschlagen");
+    }
+    closePersonEditor();
+    await renderPersons();
+  } catch (error) {
+    console.error(error);
+    personFormError.textContent = error.message || "Die Person konnte nicht gespeichert werden.";
+    personFormError.classList.remove("hidden");
   }
 }
 
@@ -1125,6 +1326,13 @@ saveSourceButton.addEventListener(
 );
 
 showNotesButton.addEventListener("click", showNotesPage);
+showPersonsButton.addEventListener("click", showPersonsPage);
+newPersonButton.addEventListener("click", () => openPersonEditor());
+createFirstPersonButton.addEventListener("click", () => openPersonEditor());
+closePersonEditorButton.addEventListener("click", closePersonEditor);
+cancelPersonButton.addEventListener("click", closePersonEditor);
+returnToBrowserFromPersonsButton.addEventListener("click", showBrowserPage);
+personForm.addEventListener("submit", savePerson);
 newNoteButton.addEventListener("click", () => openNoteEditor());
 createFirstNoteButton.addEventListener("click", () => openNoteEditor());
 closeNoteEditorButton.addEventListener("click", closeNoteEditor);
@@ -1157,6 +1365,9 @@ sourceTagEditor.addEventListener(
 noteEditor.addEventListener("click", (event) => {
   if (event.target === noteEditor) closeNoteEditor();
 });
+personEditor.addEventListener("click", (event) => {
+  if (event.target === personEditor) closePersonEditor();
+});
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     if (
@@ -1168,6 +1379,10 @@ document.addEventListener("keydown", (event) => {
       return;
     }
 
+  if (!personEditor.classList.contains("hidden")) {
+    closePersonEditor();
+    return;
+  }
   closeNoteEditor();
 }
 });
@@ -1229,6 +1444,9 @@ window.browserAPI.onPageUpdated(
       "hidden"
     ) &&
     notesPage.classList.contains(
+      "hidden"
+    ) &&
+    personsPage.classList.contains(
       "hidden"
     )
   ) {

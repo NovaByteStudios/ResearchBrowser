@@ -87,6 +87,37 @@ deleteNote: (noteId) => {
   );
 },
 
+loadPersons: () => {
+  return ipcRenderer.invoke(
+    "persons:load"
+  );
+},
+
+createPerson: (personData) => {
+  return ipcRenderer.invoke(
+    "persons:create",
+    personData
+  );
+},
+
+updatePerson: (
+  personId,
+  personData
+) => {
+  return ipcRenderer.invoke(
+    "persons:update",
+    personId,
+    personData
+  );
+},
+
+deletePerson: (personId) => {
+  return ipcRenderer.invoke(
+    "persons:delete",
+    personId
+  );
+},
+
   showWorkspaceSelection: () => {
     ipcRenderer.send("workspace:show-selection");
   },

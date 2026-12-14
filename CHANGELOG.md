@@ -16,6 +16,19 @@ Das Projekt verwendet Versionsnummern nach dem Schema `MAJOR.MINOR.PATCH`.
 - Spätere optionale KI-Unterstützung für Quellen- und Dokumentanalyse vorbereiten.
 
 
+## [0.11.0] - 2026-12-14
+
+### Hinzugefügt
+- Personenverwaltung pro Workspace hinzugefügt.
+- Eigene Personenansicht mit Karten für Name, Rolle, Beschreibung, Webseite und Tags ergänzt.
+- Eigenen Editor zum Erstellen und Bearbeiten von Personen ergänzt.
+- Personen können optional mit einer Webseite und mit Tags versehen werden.
+- Personen werden beim Löschen eines Workspaces mit entfernt.
+
+### Verbessert
+- Bestehende Workspaces bleiben kompatibel, Personen werden bei Bedarf neu angelegt.
+- Doppelte Tags werden unabhängig von Groß- und Kleinschreibung entfernt.
+
 ## [0.10.3] - 2026-10-13
 
 ### Hinzugefügt

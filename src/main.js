@@ -39,6 +39,15 @@ const {
   deleteWorkspaceNotes
 } = require("./note-storage");
 
+const {
+  initializePersonStorage,
+  loadPersons,
+  createPerson,
+  updatePerson,
+  deletePerson,
+  deleteWorkspacePersons
+} = require("./person-storage");
+
 let mainWindow = null;
 
 const tabs = new Map();
@@ -718,6 +727,9 @@ ipcMain.handle(
       deleteWorkspaceNotes(
         normalizedWorkspaceId
       );
+      deleteWorkspacePersons(
+        normalizedWorkspaceId
+      );
 
       const workspaceSession = session.fromPartition(
         getWorkspacePartition(normalizedWorkspaceId)
@@ -984,6 +996,71 @@ ipcMain.handle(
   }
 );
 
+ipcMain.handle(
+  "persons:load",
+  () => {
+    if (!activeWorkspace) {
+      return [];
+    }
+
+    return loadPersons(
+      activeWorkspace.id
+    );
+  }
+);
+
+ipcMain.handle(
+  "persons:create",
+  (_event, personData) => {
+    if (!activeWorkspace) {
+      return {
+        success: false,
+        error: "Es ist kein Workspace geöffnet."
+      };
+    }
+
+    return createPerson(
+      activeWorkspace.id,
+      personData
+    );
+  }
+);
+
+ipcMain.handle(
+  "persons:update",
+  (_event, personId, personData) => {
+    if (!activeWorkspace) {
+      return {
+        success: false,
+        error: "Es ist kein Workspace geöffnet."
+      };
+    }
+
+    return updatePerson(
+      activeWorkspace.id,
+      personId,
+      personData
+    );
+  }
+);
+
+ipcMain.handle(
+  "persons:delete",
+  (_event, personId) => {
+    if (!activeWorkspace) {
+      return {
+        success: false,
+        error: "Es ist kein Workspace geöffnet."
+      };
+    }
+
+    return deletePerson(
+      activeWorkspace.id,
+      personId
+    );
+  }
+);
+
 ipcMain.on(
   "workspace:open",
   (_event, workspace) => {
@@ -1050,7 +1127,8 @@ ipcMain.on(
     const allowedPages = [
       "browser",
       "sources",
-      "notes"
+      "notes",
+      "persons"
     ];
 
     if (!allowedPages.includes(pageName)) {
@@ -1063,7 +1141,8 @@ ipcMain.on(
 
     if (
       pageName === "sources" ||
-      pageName === "notes"
+      pageName === "notes" ||
+      pageName === "persons"
     ) {
       if (activeTab) {
         const currentChildren =
@@ -1353,6 +1432,9 @@ app.whenReady().then(() => {
     app.getPath("userData")
   );
   initializeNoteStorage(
+    app.getPath("userData")
+  );
+  initializePersonStorage(
     app.getPath("userData")
   );
   createMainWindow();
