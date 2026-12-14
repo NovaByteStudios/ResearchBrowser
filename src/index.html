@@ -19,6 +19,9 @@
         +
       </button>
       <div class="tab-bar-actions">
+        <button id="history-button" class="icon-button tab-bar-action-button" type="button" aria-label="Verlauf öffnen" title="Verlauf">
+          <span aria-hidden="true">🕘</span>
+        </button>
         <button id="page-info-button" class="icon-button tab-bar-action-button" type="button" aria-label="Seiteninformationen öffnen" title="Seiteninformationen">
           <span aria-hidden="true">ⓘ</span>
         </button>
@@ -84,6 +87,10 @@
           <button id="show-persons-button" class="sidebar-button" type="button">
             <span class="sidebar-icon" aria-hidden="true">👤</span>
             <span class="sidebar-text">Personen</span>
+          </button>
+          <button id="show-history-button" class="sidebar-button" type="button">
+            <span class="sidebar-icon" aria-hidden="true">🕘</span>
+            <span class="sidebar-text">Verlauf</span>
           </button>
           <button class="sidebar-button" type="button">
             <span class="sidebar-icon" aria-hidden="true">◷</span>
@@ -426,6 +433,32 @@
               <button id="reload-from-info-button" class="secondary-button" type="button">Neu laden</button>
             </div>
           </div>
+        </section>
+        <section id="history-page" class="resources-page history-page hidden" aria-labelledby="history-heading">
+          <header class="resources-header">
+            <div>
+              <span class="page-eyebrow">Aktiver Workspace</span>
+              <h1 id="history-heading">Verlauf</h1>
+              <p>Besuchte Webseiten dieses Workspaces, neueste zuerst.</p>
+            </div>
+            <div class="resources-header-actions history-header-actions">
+              <button id="clear-history-button" class="secondary-button" type="button">Verlauf leeren</button>
+              <button id="return-to-browser-from-history-button" class="secondary-button" type="button">Zurück zum Browser</button>
+            </div>
+          </header>
+
+          <div class="history-search">
+            <span aria-hidden="true">⌕</span>
+            <input id="history-search-input" type="text" placeholder="Verlauf durchsuchen" aria-label="Verlauf durchsuchen" autocomplete="off" spellcheck="false">
+          </div>
+
+          <div id="history-empty-state" class="resources-empty-state">
+            <span class="resources-empty-icon" aria-hidden="true">🕘</span>
+            <h2>Kein Verlauf</h2>
+            <p id="history-empty-text">Besuchte Webseiten erscheinen hier automatisch.</p>
+          </div>
+
+          <div id="history-list" class="history-list" aria-live="polite"></div>
         </section>
         <div id="source-tag-editor" class="source-tag-editor hidden" role="dialog" aria-modal="true" aria-labelledby="source-tag-editor-heading">
           <div class="source-tag-editor-panel">

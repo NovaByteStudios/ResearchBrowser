@@ -16,6 +16,16 @@ Das Projekt verwendet Versionsnummern nach dem Schema `MAJOR.MINOR.PATCH`.
 - Spätere optionale KI-Unterstützung für Quellen- und Dokumentanalyse vorbereiten.
 
 
+## [0.15.0] - 2026-12-14
+
+### Hinzugefügt
+- Verlauf pro Workspace hinzugefügt.
+- Verlauf-Button in der Tableiste und Eintrag in der Seitenleiste ergänzt.
+- Verlauf mit Titel, URL, Domain und Besuchszeit anzeigen.
+- Verlaufsuche nach Titel, URL und Domain ergänzt.
+- Einzelne Verlaufseinträge entfernen und gesamten Verlauf leeren.
+- Verlaufseinträge direkt im Browser öffnen.
+
 ## [0.14.0] - 2026-12-14
 
 ### Hinzugefügt

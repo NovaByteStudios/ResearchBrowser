@@ -188,6 +188,16 @@ const copyPageUrlButton = document.querySelector("#copy-page-url-button");
 const saveSourceFromInfoButton = document.querySelector("#save-source-from-info-button");
 const openPageInNewTabButton = document.querySelector("#open-page-in-new-tab-button");
 const reloadFromInfoButton = document.querySelector("#reload-from-info-button");
+const showHistoryButton = document.querySelector("#show-history-button");
+const historyButton = document.querySelector("#history-button");
+const historyPage = document.querySelector("#history-page");
+const historyList = document.querySelector("#history-list");
+const historyEmptyState = document.querySelector("#history-empty-state");
+const historyEmptyText = document.querySelector("#history-empty-text");
+const historySearchInput = document.querySelector("#history-search-input");
+const clearHistoryButton = document.querySelector("#clear-history-button");
+const returnToBrowserFromHistoryButton = document.querySelector("#return-to-browser-from-history-button");
+let currentHistory = [];
 let currentPageInfo = null;
 let currentZoomFactor = 1;
 
@@ -636,6 +646,7 @@ function showSourcesPage() {
   dashboardPage.classList.add("hidden");
   downloadsPage.classList.add("hidden");
   pageInfoPage.classList.add("hidden");
+  historyPage.classList.add("hidden");
   closeNoteEditor();
   closePersonEditor();
   sourcesPage.classList.remove("hidden");
@@ -657,6 +668,7 @@ function showBrowserPage() {
   dashboardPage.classList.add("hidden");
   downloadsPage.classList.add("hidden");
   pageInfoPage.classList.add("hidden");
+  historyPage.classList.add("hidden");
   closeNoteEditor();
   closePersonEditor();
 
@@ -898,6 +910,7 @@ function showNotesPage() {
   dashboardPage.classList.add("hidden");
   downloadsPage.classList.add("hidden");
   pageInfoPage.classList.add("hidden");
+  historyPage.classList.add("hidden");
   closePersonEditor();
   notesPage.classList.remove("hidden");
   updateSidebarSelection(showNotesButton);
@@ -1105,6 +1118,7 @@ function showPersonsPage() {
   dashboardPage.classList.add("hidden");
   downloadsPage.classList.add("hidden");
   pageInfoPage.classList.add("hidden");
+  historyPage.classList.add("hidden");
   closeNoteEditor();
   personsPage.classList.remove("hidden");
   updateSidebarSelection(showPersonsButton);
@@ -1266,6 +1280,7 @@ function showDashboardPage() {
   personsPage.classList.add("hidden");
   downloadsPage.classList.add("hidden");
   pageInfoPage.classList.add("hidden");
+  historyPage.classList.add("hidden");
   closeNoteEditor();
   closePersonEditor();
   dashboardPage.classList.remove("hidden");
@@ -1390,6 +1405,7 @@ function showDownloadsPage() {
   personsPage.classList.add("hidden");
   dashboardPage.classList.add("hidden");
   pageInfoPage.classList.add("hidden");
+  historyPage.classList.add("hidden");
   closeNoteEditor();
   closePersonEditor();
   downloadsPage.classList.remove("hidden");
@@ -1438,6 +1454,7 @@ async function renderPageInfo() {
 }
 
 function showPageInfoPage() {
+  historyPage.classList.add("hidden");
   startPage.classList.add("hidden");
   sourcesPage.classList.add("hidden");
   notesPage.classList.add("hidden");
@@ -1450,6 +1467,77 @@ function showPageInfoPage() {
   updateSidebarSelection(null);
   window.browserAPI.showInternalPage("page-info");
   renderPageInfo().catch(console.error);
+}
+
+function renderHistoryList() {
+  const query = historySearchInput.value.trim().toLocaleLowerCase("de-DE");
+  const entries = currentHistory.filter((entry) => {
+    if (!query) return true;
+    return [entry.title, entry.url, entry.domain]
+      .some((text) => String(text || "").toLocaleLowerCase("de-DE").includes(query));
+  });
+  historyList.replaceChildren();
+  historyEmptyState.classList.toggle("hidden", entries.length > 0);
+  historyEmptyText.textContent = currentHistory.length === 0
+    ? "Besuchte Webseiten erscheinen hier automatisch."
+    : "Keine Einträge entsprechen deiner Suche.";
+  for (const entry of entries) {
+    const item = document.createElement("article");
+    item.className = "history-item";
+    const openButton = document.createElement("button");
+    openButton.type = "button";
+    openButton.className = "history-open";
+    const title = document.createElement("span");
+    title.className = "history-title";
+    title.textContent = entry.title || entry.domain || entry.url;
+    const url = document.createElement("span");
+    url.className = "history-url";
+    url.textContent = entry.url;
+    const meta = document.createElement("span");
+    meta.className = "history-meta";
+    meta.textContent = [entry.domain, formatNoteDate(entry.visitedAt)].filter(Boolean).join(" · ");
+    openButton.append(title, url, meta);
+    openButton.addEventListener("click", async () => {
+      const result = await window.browserAPI.openSource(entry.url);
+      if (result && result.success) showBrowserPage();
+      else window.alert(result?.error || "Die Seite konnte nicht geöffnet werden.");
+    });
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "icon-button history-delete";
+    removeButton.textContent = "×";
+    removeButton.title = "Eintrag entfernen";
+    removeButton.setAttribute("aria-label", "Verlaufseintrag entfernen");
+    removeButton.addEventListener("click", async () => {
+      await window.browserAPI.deleteHistoryEntry(entry.id);
+      currentHistory = currentHistory.filter((itemEntry) => itemEntry.id !== entry.id);
+      renderHistoryList();
+    });
+    item.append(openButton, removeButton);
+    historyList.appendChild(item);
+  }
+}
+
+async function renderHistory() {
+  const entries = await window.browserAPI.loadHistory();
+  currentHistory = Array.isArray(entries) ? entries : [];
+  renderHistoryList();
+}
+
+function showHistoryPage() {
+  startPage.classList.add("hidden");
+  sourcesPage.classList.add("hidden");
+  notesPage.classList.add("hidden");
+  personsPage.classList.add("hidden");
+  dashboardPage.classList.add("hidden");
+  downloadsPage.classList.add("hidden");
+  pageInfoPage.classList.add("hidden");
+  closeNoteEditor();
+  closePersonEditor();
+  historyPage.classList.remove("hidden");
+  updateSidebarSelection(showHistoryButton);
+  window.browserAPI.showInternalPage("history");
+  renderHistory().catch(console.error);
 }
 
 function navigate(input) {
@@ -1710,6 +1798,16 @@ returnToBrowserFromDashboardButton.addEventListener("click", showBrowserPage);
 dashboardNewNoteButton.addEventListener("click", () => { showNotesPage(); openNoteEditor(); });
 dashboardNewPersonButton.addEventListener("click", () => { showPersonsPage(); openPersonEditor(); });
 dashboardSaveSourceButton.addEventListener("click", saveCurrentSource);
+showHistoryButton.addEventListener("click", showHistoryPage);
+historyButton.addEventListener("click", showHistoryPage);
+returnToBrowserFromHistoryButton.addEventListener("click", showBrowserPage);
+historySearchInput.addEventListener("input", renderHistoryList);
+clearHistoryButton.addEventListener("click", async () => {
+  if (!window.confirm("Gesamten Verlauf dieses Workspaces löschen?")) return;
+  await window.browserAPI.clearHistory();
+  currentHistory = [];
+  renderHistoryList();
+});
 pageInfoButton.addEventListener("click", showPageInfoPage);
 returnToBrowserFromPageInfoButton.addEventListener("click", showBrowserPage);
 zoomOutButton.addEventListener("click", () => changeZoom(-0.1));
@@ -1880,6 +1978,9 @@ window.browserAPI.onPageUpdated(
       "hidden"
     ) &&
     pageInfoPage.classList.contains(
+      "hidden"
+    ) &&
+    historyPage.classList.contains(
       "hidden"
     )
   ) {

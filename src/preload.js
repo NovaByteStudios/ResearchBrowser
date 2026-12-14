@@ -111,6 +111,10 @@ updatePerson: (
   );
 },
 
+loadHistory: () => ipcRenderer.invoke("history:load"),
+deleteHistoryEntry: (entryId) => ipcRenderer.invoke("history:delete", entryId),
+clearHistory: () => ipcRenderer.invoke("history:clear"),
+
 getPageInfo: () => ipcRenderer.invoke("browser:get-page-info"),
 setZoom: (zoomFactor) => ipcRenderer.invoke("browser:set-zoom", zoomFactor),
 openCurrentInNewTab: () => ipcRenderer.invoke("browser:open-current-in-new-tab"),

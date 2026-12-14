@@ -42,6 +42,16 @@ const {
 } = require("./note-storage");
 
 const {
+  initializeHistoryStorage,
+  loadHistory,
+  addHistoryEntry,
+  updateHistoryTitle,
+  deleteHistoryEntry,
+  clearHistory,
+  deleteWorkspaceHistory
+} = require("./history-storage");
+
+const {
   initializeDownloadStorage,
   loadDownloads,
   upsertDownload,
@@ -234,6 +244,7 @@ function registerTabEvents(tab) {
 
   webContents.on("did-navigate", () => {
     updateTabInformation(tab);
+    recordHistory(tab);
 
     if (tab.id === activeTabId) {
       sendPageInformation(tab);
@@ -246,6 +257,7 @@ function registerTabEvents(tab) {
     "did-navigate-in-page",
     () => {
       updateTabInformation(tab);
+      recordHistory(tab);
 
       if (tab.id === activeTabId) {
         sendPageInformation(tab);
@@ -259,6 +271,13 @@ function registerTabEvents(tab) {
     "page-title-updated",
     (_event, title) => {
       tab.title = title || "Neuer Tab";
+      if (activeWorkspace && tab.url && title) {
+        try {
+          updateHistoryTitle(activeWorkspace.id, tab.url, title);
+        } catch (error) {
+          console.error("Verlaufstitel konnte nicht gespeichert werden:", error);
+        }
+      }
 
       if (tab.id === activeTabId) {
         sendPageInformation(tab);
@@ -281,6 +300,18 @@ function registerTabEvents(tab) {
       };
     }
   );
+}
+
+function recordHistory(tab) {
+  if (!activeWorkspace || !tab.url) return;
+  try {
+    addHistoryEntry(activeWorkspace.id, {
+      url: tab.url,
+      title: tab.title
+    });
+  } catch (error) {
+    console.error("Verlauf konnte nicht gespeichert werden:", error);
+  }
 }
 
 function updateTabInformation(tab) {
@@ -749,6 +780,9 @@ ipcMain.handle(
       deleteWorkspacePersons(
         normalizedWorkspaceId
       );
+      deleteWorkspaceHistory(
+        normalizedWorkspaceId
+      );
       deleteWorkspaceDownloads(
         normalizedWorkspaceId
       );
@@ -1024,6 +1058,23 @@ ipcMain.handle(
     );
   }
 );
+
+ipcMain.handle("history:load", () => {
+  if (!activeWorkspace) return [];
+  return loadHistory(activeWorkspace.id);
+});
+
+ipcMain.handle("history:delete", (_event, entryId) => {
+  if (!activeWorkspace) return { success: false, error: "Es ist kein Workspace geöffnet." };
+  deleteHistoryEntry(activeWorkspace.id, entryId);
+  return { success: true };
+});
+
+ipcMain.handle("history:clear", () => {
+  if (!activeWorkspace) return { success: false, error: "Es ist kein Workspace geöffnet." };
+  clearHistory(activeWorkspace.id);
+  return { success: true };
+});
 
 ipcMain.handle("browser:get-page-info", async () => {
   const activeTab = tabs.get(activeTabId);
@@ -1388,7 +1439,8 @@ ipcMain.on(
       "persons",
       "dashboard",
       "downloads",
-      "page-info"
+      "page-info",
+      "history"
     ];
 
     if (!allowedPages.includes(pageName)) {
@@ -1405,7 +1457,8 @@ ipcMain.on(
       pageName === "persons" ||
       pageName === "dashboard" ||
       pageName === "downloads" ||
-      pageName === "page-info"
+      pageName === "page-info" ||
+      pageName === "history"
     ) {
       if (activeTab) {
         const currentChildren =
@@ -1701,6 +1754,9 @@ app.whenReady().then(() => {
     app.getPath("userData")
   );
   initializeDownloadStorage(
+    app.getPath("userData")
+  );
+  initializeHistoryStorage(
     app.getPath("userData")
   );
   createMainWindow();
