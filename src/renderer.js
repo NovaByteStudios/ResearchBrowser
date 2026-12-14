@@ -4,6 +4,9 @@ const addressBar =
 const startSearchInput =
   document.querySelector(".search-box input");
 
+const homeButton =
+  document.querySelector('[data-action="home"]');
+
 const backButton =
   document.querySelector('[data-action="back"]');
 
@@ -198,6 +201,15 @@ const historySearchInput = document.querySelector("#history-search-input");
 const clearHistoryButton = document.querySelector("#clear-history-button");
 const returnToBrowserFromHistoryButton = document.querySelector("#return-to-browser-from-history-button");
 let currentHistory = [];
+const navigationBar = document.querySelector(".navigation-bar");
+const findButton = document.querySelector("#find-button");
+const findBar = document.querySelector("#find-bar");
+const findInput = document.querySelector("#find-input");
+const findResults = document.querySelector("#find-results");
+const findPrevButton = document.querySelector("#find-prev-button");
+const findNextButton = document.querySelector("#find-next-button");
+const findCloseButton = document.querySelector("#find-close-button");
+let findBarOpen = false;
 let currentPageInfo = null;
 let currentZoomFactor = 1;
 
@@ -1540,6 +1552,45 @@ function showHistoryPage() {
   renderHistory().catch(console.error);
 }
 
+function runFind(forward = true, findNext = false) {
+  const text = findInput.value.trim();
+  if (!text) {
+    findResults.textContent = "–";
+    window.browserAPI.stopFind();
+    return;
+  }
+  window.browserAPI.findInPage(text, { forward, findNext });
+}
+
+function openFindBar() {
+  if (historyPage.classList.contains("hidden") && sourcesPage.classList.contains("hidden") && notesPage.classList.contains("hidden") && personsPage.classList.contains("hidden") && dashboardPage.classList.contains("hidden") && downloadsPage.classList.contains("hidden") && pageInfoPage.classList.contains("hidden")) {
+    // Browser ist sichtbar, nichts zu tun.
+  } else {
+    showBrowserPage();
+  }
+  findBarOpen = true;
+  findBar.classList.remove("hidden");
+  navigationBar.classList.add("find-open");
+  findInput.focus();
+  findInput.select();
+  if (findInput.value.trim()) runFind(true, false);
+}
+
+function closeFindBar() {
+  findBarOpen = false;
+  findBar.classList.add("hidden");
+  navigationBar.classList.remove("find-open");
+  window.browserAPI.stopFind();
+}
+
+function findNextFromShortcut() {
+  if (!findBarOpen) {
+    openFindBar();
+    return;
+  }
+  runFind(true, true);
+}
+
 function navigate(input) {
   const cleanedInput = input.trim();
 
@@ -1750,6 +1801,15 @@ startSearchInput.addEventListener(
   }
 );
 
+homeButton.addEventListener(
+  "click",
+  () => {
+    closeFindBar();
+    showBrowserPage();
+    window.browserAPI.goHome();
+  }
+);
+
 backButton.addEventListener(
   "click",
   () => {
@@ -1798,6 +1858,25 @@ returnToBrowserFromDashboardButton.addEventListener("click", showBrowserPage);
 dashboardNewNoteButton.addEventListener("click", () => { showNotesPage(); openNoteEditor(); });
 dashboardNewPersonButton.addEventListener("click", () => { showPersonsPage(); openPersonEditor(); });
 dashboardSaveSourceButton.addEventListener("click", saveCurrentSource);
+findButton.addEventListener("click", () => {
+  if (findBarOpen) closeFindBar();
+  else openFindBar();
+});
+findPrevButton.addEventListener("click", () => runFind(false, true));
+findNextButton.addEventListener("click", () => runFind(true, true));
+findCloseButton.addEventListener("click", closeFindBar);
+findInput.addEventListener("input", () => runFind(true, false));
+findInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    runFind(!event.shiftKey, true);
+  }
+  if (event.key === "Escape") {
+    event.preventDefault();
+    closeFindBar();
+    addressBar.focus();
+  }
+});
 showHistoryButton.addEventListener("click", showHistoryPage);
 historyButton.addEventListener("click", showHistoryPage);
 returnToBrowserFromHistoryButton.addEventListener("click", showBrowserPage);
@@ -1892,6 +1971,10 @@ personEditor.addEventListener("click", (event) => {
 });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
+    if (findBarOpen) {
+      closeFindBar();
+      return;
+    }
     if (
       !sourceTagEditor.classList.contains(
         "hidden"
@@ -2029,6 +2112,23 @@ window.browserAPI.onLoadingChanged(
     }
   }
 );
+
+window.browserAPI.onFoundInPage((result) => {
+  if (!findInput.value.trim()) findResults.textContent = "–";
+  else if (result && result.matches > 0) findResults.textContent = `${result.activeMatchOrdinal}/${result.matches}`;
+  else findResults.textContent = "0/0";
+});
+
+window.browserAPI.onToggleFind(() => {
+  if (findBarOpen) {
+    closeFindBar();
+    addressBar.focus();
+  } else {
+    openFindBar();
+  }
+});
+
+window.browserAPI.onFindNext(findNextFromShortcut);
 
 window.browserAPI.onDownloadsUpdated((downloadList) => {
   currentDownloads = Array.isArray(downloadList) ? downloadList : [];

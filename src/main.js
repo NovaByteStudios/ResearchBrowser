@@ -287,6 +287,14 @@ function registerTabEvents(tab) {
     }
   );
 
+  webContents.on("found-in-page", (_event, result) => {
+    if (tab.id !== activeTabId || !mainWindow || mainWindow.isDestroyed()) return;
+    mainWindow.webContents.send("browser:found-in-page", {
+      activeMatchOrdinal: result.activeMatchOrdinal || 0,
+      matches: result.matches || 0
+    });
+  });
+
   webContents.setWindowOpenHandler(
     ({ url }) => {
       const newTab = createTab();
@@ -321,7 +329,8 @@ function updateTabInformation(tab) {
 
   const webContents = tab.view.webContents;
 
-  tab.url = webContents.getURL();
+  const currentUrl = webContents.getURL();
+  tab.url = currentUrl === "about:blank" ? "" : currentUrl;
   tab.title =
     webContents.getTitle() || "Neuer Tab";
 }
@@ -1581,6 +1590,30 @@ ipcMain.on("browser:forward", () => {
   }
 });
 
+ipcMain.on("browser:home", () => {
+  const activeTab = tabs.get(activeTabId);
+  if (!activeTab || activeTab.view.webContents.isDestroyed()) return;
+  activeTab.view.webContents.loadURL("about:blank").catch(() => {});
+});
+
+ipcMain.on("browser:find", (_event, request) => {
+  const activeTab = tabs.get(activeTabId);
+  const text = String(request?.text || "");
+  if (!activeTab || !text || activeTab.view.webContents.isDestroyed()) return;
+  activeTab.view.webContents.findInPage(text, {
+    forward: request.forward !== false,
+    findNext: Boolean(request.findNext),
+    matchCase: false
+  });
+});
+
+ipcMain.on("browser:stop-find", () => {
+  const activeTab = tabs.get(activeTabId);
+  if (activeTab && !activeTab.view.webContents.isDestroyed()) {
+    activeTab.view.webContents.stopFindInPage("clearSelection");
+  }
+});
+
 ipcMain.on("browser:reload", () => {
   const activeTab = tabs.get(activeTabId);
 
@@ -1698,6 +1731,24 @@ function createApplicationMenu() {
 
             if (activeTab && activeTab.url !== "") {
               activeTab.view.webContents.reload();
+            }
+          }
+        },
+        {
+          label: "Seite durchsuchen",
+          accelerator: "CommandOrControl+F",
+          click: () => {
+            if (mainWindow && !mainWindow.isDestroyed()) {
+              mainWindow.webContents.send("browser:toggle-find");
+            }
+          }
+        },
+        {
+          label: "Nächster Treffer",
+          accelerator: "CommandOrControl+G",
+          click: () => {
+            if (mainWindow && !mainWindow.isDestroyed()) {
+              mainWindow.webContents.send("browser:find-next");
             }
           }
         },

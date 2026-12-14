@@ -167,6 +167,30 @@ deletePerson: (personId) => {
     ipcRenderer.send("tabs:close", tabId);
   },
 
+  goHome: () => {
+    ipcRenderer.send("browser:home");
+  },
+
+  findInPage: (text, options = {}) => {
+    ipcRenderer.send("browser:find", { text, ...options });
+  },
+
+  stopFind: () => {
+    ipcRenderer.send("browser:stop-find");
+  },
+
+  onFoundInPage: (callback) => {
+    ipcRenderer.on("browser:found-in-page", (_event, result) => callback(result));
+  },
+
+  onToggleFind: (callback) => {
+    ipcRenderer.on("browser:toggle-find", () => callback());
+  },
+
+  onFindNext: (callback) => {
+    ipcRenderer.on("browser:find-next", () => callback());
+  },
+
   navigate: (input) => {
     ipcRenderer.send("browser:navigate", input);
   },

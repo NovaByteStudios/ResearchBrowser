@@ -35,6 +35,7 @@
     <!-- Browser-Navigation -->
     <nav class="navigation-bar">
       <div class="navigation-buttons">
+        <button class="icon-button" type="button" data-action="home" aria-label="Startseite" title="Startseite">⌂</button>
         <button class="icon-button" type="button" data-action="back" aria-label="Zurück" title="Zurück">←</button>
         <button class="icon-button" type="button" data-action="forward" aria-label="Vorwärts" title="Vorwärts">→</button>
         <button class="icon-button" type="button" data-action="reload" aria-label="Neu laden" title="Neu laden">↻</button>
@@ -49,7 +50,16 @@
         <button class="save-source-button" type="button" title="Aktuelle Webseite als Quelle speichern">
           Quelle speichern
         </button>
+        <button id="find-button" class="icon-button" type="button" aria-label="Seite durchsuchen" title="Seite durchsuchen (Cmd/Ctrl+F)">⌕</button>
         <button class="icon-button" type="button" aria-label="Menü öffnen" title="Menü">⋮</button>
+      </div>
+
+      <div id="find-bar" class="find-bar hidden" role="search">
+        <input id="find-input" type="text" placeholder="Seite durchsuchen" aria-label="Seite durchsuchen" autocomplete="off" spellcheck="false">
+        <span id="find-results" aria-live="polite">–</span>
+        <button id="find-prev-button" class="icon-button find-nav-button" type="button" aria-label="Vorheriger Treffer" title="Vorheriger Treffer">↑</button>
+        <button id="find-next-button" class="icon-button find-nav-button" type="button" aria-label="Nächster Treffer" title="Nächster Treffer">↓</button>
+        <button id="find-close-button" class="icon-button find-nav-button" type="button" aria-label="Suche schließen" title="Schließen (Esc)">×</button>
       </div>
     </nav>
 

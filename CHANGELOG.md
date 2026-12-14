@@ -16,6 +16,18 @@ Das Projekt verwendet Versionsnummern nach dem Schema `MAJOR.MINOR.PATCH`.
 - Spätere optionale KI-Unterstützung für Quellen- und Dokumentanalyse vorbereiten.
 
 
+## [0.16.0] - 2026-12-14
+
+### Hinzugefügt
+- Seitensuche hinzugefügt.
+- Suchleiste in der Navigationsleiste mit Trefferanzahl, vorherigem und nächstem Treffer ergänzt.
+- Tastenkürzel Cmd/Ctrl+F zum Öffnen und Cmd/Ctrl+G für den nächsten Treffer ergänzt.
+- Menüeinträge zum Durchsuchen der Seite und zum nächsten Treffer ergänzt.
+- Startseiten-Button in der Navigationsleiste ergänzt.
+
+### Verbessert
+- `about:blank` wird wie ein leerer Tab behandelt, sodass die Startseite korrekt angezeigt wird.
+
 ## [0.15.0] - 2026-12-14
 
 ### Hinzugefügt

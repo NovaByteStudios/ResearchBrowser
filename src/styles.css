@@ -1787,3 +1787,39 @@ input {
 .history-url { overflow: hidden; color: var(--text-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .history-meta { color: #747c8c; font-size: 11px; }
 .history-delete { flex-shrink: 0; }
+
+/* Seitensuche in der Navigation */
+.navigation-bar.find-open {
+  grid-template-columns: auto minmax(180px, 1fr) auto auto;
+}
+.find-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 38px;
+  padding: 0 6px 0 12px;
+  background: #0d1016;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.find-bar:focus-within { border-color: var(--accent); }
+.find-bar input {
+  width: 145px;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+.find-bar input::placeholder { color: #747c8c; }
+#find-results {
+  min-width: 46px;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: center;
+  white-space: nowrap;
+}
+.find-nav-button {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
