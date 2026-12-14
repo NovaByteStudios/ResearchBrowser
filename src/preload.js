@@ -111,6 +111,20 @@ updatePerson: (
   );
 },
 
+loadDownloads: () => ipcRenderer.invoke("downloads:load"),
+cancelDownload: (downloadId) => ipcRenderer.invoke("downloads:cancel", downloadId),
+pauseDownload: (downloadId) => ipcRenderer.invoke("downloads:pause", downloadId),
+resumeDownload: (downloadId) => ipcRenderer.invoke("downloads:resume", downloadId),
+removeDownload: (downloadId) => ipcRenderer.invoke("downloads:remove", downloadId),
+openDownload: (downloadId) => ipcRenderer.invoke("downloads:open", downloadId),
+showDownload: (downloadId) => ipcRenderer.invoke("downloads:show", downloadId),
+
+onDownloadsUpdated: (callback) => {
+  ipcRenderer.on("downloads:updated", (_event, downloadList) => {
+    callback(downloadList);
+  });
+},
+
 deletePerson: (personId) => {
   return ipcRenderer.invoke(
     "persons:delete",

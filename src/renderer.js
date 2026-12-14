@@ -157,6 +157,15 @@ const dashboardNewNoteButton = document.querySelector("#dashboard-new-note-butto
 const dashboardNewPersonButton = document.querySelector("#dashboard-new-person-button");
 const dashboardSaveSourceButton = document.querySelector("#dashboard-save-source-button");
 const dashboardStatCards = document.querySelectorAll(".dashboard-stat-card");
+const showDownloadsButton = document.querySelector("#show-downloads-button");
+const downloadsButton = document.querySelector("#downloads-button");
+const downloadsBadge = document.querySelector("#downloads-badge");
+const downloadsPage = document.querySelector("#downloads-page");
+const downloadsEmptyState = document.querySelector("#downloads-empty-state");
+const downloadsList = document.querySelector("#downloads-list");
+const clearFinishedDownloadsButton = document.querySelector("#clear-finished-downloads-button");
+const returnToBrowserFromDownloadsButton = document.querySelector("#return-to-browser-from-downloads-button");
+let currentDownloads = [];
 
 let activeTabId = null;
 let currentTabs = [];
@@ -601,6 +610,7 @@ function showSourcesPage() {
   notesPage.classList.add("hidden");
   personsPage.classList.add("hidden");
   dashboardPage.classList.add("hidden");
+  downloadsPage.classList.add("hidden");
   closeNoteEditor();
   closePersonEditor();
   sourcesPage.classList.remove("hidden");
@@ -620,6 +630,7 @@ function showBrowserPage() {
   notesPage.classList.add("hidden");
   personsPage.classList.add("hidden");
   dashboardPage.classList.add("hidden");
+  downloadsPage.classList.add("hidden");
   closeNoteEditor();
   closePersonEditor();
 
@@ -859,6 +870,7 @@ function showNotesPage() {
   sourcesPage.classList.add("hidden");
   personsPage.classList.add("hidden");
   dashboardPage.classList.add("hidden");
+  downloadsPage.classList.add("hidden");
   closePersonEditor();
   notesPage.classList.remove("hidden");
   updateSidebarSelection(showNotesButton);
@@ -1064,6 +1076,7 @@ function showPersonsPage() {
   sourcesPage.classList.add("hidden");
   notesPage.classList.add("hidden");
   dashboardPage.classList.add("hidden");
+  downloadsPage.classList.add("hidden");
   closeNoteEditor();
   personsPage.classList.remove("hidden");
   updateSidebarSelection(showPersonsButton);
@@ -1223,12 +1236,136 @@ function showDashboardPage() {
   sourcesPage.classList.add("hidden");
   notesPage.classList.add("hidden");
   personsPage.classList.add("hidden");
+  downloadsPage.classList.add("hidden");
   closeNoteEditor();
   closePersonEditor();
   dashboardPage.classList.remove("hidden");
   updateSidebarSelection(showDashboardButton);
   window.browserAPI.showInternalPage("dashboard");
   renderDashboard().catch(console.error);
+}
+
+function formatBytes(bytes) {
+  const value = Number(bytes) || 0;
+  if (value < 1024) return value + " B";
+  const units = ["KB", "MB", "GB", "TB"];
+  let size = value / 1024;
+  let unitIndex = 0;
+  while (size >= 1024 && unitIndex < units.length - 1) { size /= 1024; unitIndex += 1; }
+  return size.toFixed(size >= 100 ? 0 : 1) + " " + units[unitIndex];
+}
+
+function updateDownloadsBadge(downloadList) {
+  const activeCount = downloadList.filter((d) => d.state === "progress").length;
+  downloadsBadge.textContent = String(activeCount);
+  downloadsBadge.classList.toggle("hidden", activeCount === 0);
+}
+
+function downloadStateLabel(download) {
+  if (download.state === "completed") return "Abgeschlossen";
+  if (download.state === "cancelled") return "Abgebrochen";
+  if (download.state === "interrupted") return "Fehlgeschlagen";
+  return download.isPaused ? "Pausiert" : "Läuft";
+}
+
+async function runDownloadAction(action) {
+  try {
+    const result = await action();
+    if (result && result.success === false) window.alert(result.error || "Die Aktion ist fehlgeschlagen.");
+  } catch (error) {
+    console.error(error);
+    window.alert("Die Aktion ist fehlgeschlagen.");
+  }
+}
+
+function createDownloadActionButton(label, onClick, className = "note-action-button") {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = className;
+  button.textContent = label;
+  button.addEventListener("click", () => runDownloadAction(onClick));
+  return button;
+}
+
+function createDownloadCard(download) {
+  const card = document.createElement("article");
+  card.className = "download-card";
+  const info = document.createElement("div");
+  info.className = "download-card-main";
+  const icon = document.createElement("span");
+  icon.className = "download-icon";
+  icon.setAttribute("aria-hidden", "true");
+  icon.textContent = "⬇";
+  const text = document.createElement("div");
+  text.className = "download-text";
+  const filename = document.createElement("h2");
+  filename.className = "download-filename";
+  filename.textContent = download.filename || "Unbenannte Datei";
+  filename.title = download.savePath || download.url || "";
+  const meta = document.createElement("p");
+  meta.className = "download-meta";
+  const sizeText = download.totalBytes > 0
+    ? `${formatBytes(download.receivedBytes)} von ${formatBytes(download.totalBytes)}`
+    : formatBytes(download.receivedBytes);
+  meta.textContent = [downloadStateLabel(download), sizeText, download.domain || ""].filter(Boolean).join(" · ");
+  text.append(filename, meta);
+  info.append(icon, text);
+  const progress = document.createElement("div");
+  progress.className = "download-progress";
+  progress.setAttribute("role", "progressbar");
+  const percent = download.totalBytes > 0 ? Math.min(100, Math.round((download.receivedBytes / download.totalBytes) * 100)) : (download.state === "completed" ? 100 : 0);
+  progress.setAttribute("aria-valuemin", "0");
+  progress.setAttribute("aria-valuemax", "100");
+  progress.setAttribute("aria-valuenow", String(percent));
+  const fill = document.createElement("div");
+  fill.className = "download-progress-fill";
+  fill.style.width = percent + "%";
+  progress.appendChild(fill);
+  const date = document.createElement("span");
+  date.className = "download-date";
+  date.textContent = "Gestartet am " + formatNoteDate(download.startedAt);
+  const actions = document.createElement("div");
+  actions.className = "download-actions";
+  if (download.state === "progress") {
+    actions.appendChild(createDownloadActionButton(
+      download.isPaused ? "Fortsetzen" : "Anhalten",
+      () => download.isPaused ? window.browserAPI.resumeDownload(download.id) : window.browserAPI.pauseDownload(download.id)
+    ));
+    actions.appendChild(createDownloadActionButton("Abbrechen", () => window.browserAPI.cancelDownload(download.id), "note-action-button note-delete-button"));
+  } else {
+    if (download.state === "completed") {
+      actions.appendChild(createDownloadActionButton("Öffnen", () => window.browserAPI.openDownload(download.id), "note-action-button note-open-button"));
+    }
+    if (download.savePath) {
+      actions.appendChild(createDownloadActionButton("Im Ordner anzeigen", () => window.browserAPI.showDownload(download.id)));
+    }
+    actions.appendChild(createDownloadActionButton("Entfernen", () => window.browserAPI.removeDownload(download.id), "note-action-button note-delete-button"));
+  }
+  card.append(info, progress, date, actions);
+  return card;
+}
+
+async function renderDownloads(downloadList) {
+  const resolvedList = Array.isArray(downloadList) ? downloadList : await window.browserAPI.loadDownloads();
+  currentDownloads = Array.isArray(resolvedList) ? resolvedList : [];
+  updateDownloadsBadge(currentDownloads);
+  downloadsList.replaceChildren();
+  downloadsEmptyState.classList.toggle("hidden", currentDownloads.length > 0);
+  for (const download of currentDownloads) downloadsList.appendChild(createDownloadCard(download));
+}
+
+function showDownloadsPage() {
+  startPage.classList.add("hidden");
+  sourcesPage.classList.add("hidden");
+  notesPage.classList.add("hidden");
+  personsPage.classList.add("hidden");
+  dashboardPage.classList.add("hidden");
+  closeNoteEditor();
+  closePersonEditor();
+  downloadsPage.classList.remove("hidden");
+  updateSidebarSelection(showDownloadsButton);
+  window.browserAPI.showInternalPage("downloads");
+  renderDownloads().catch(console.error);
 }
 
 function navigate(input) {
@@ -1489,6 +1626,15 @@ returnToBrowserFromDashboardButton.addEventListener("click", showBrowserPage);
 dashboardNewNoteButton.addEventListener("click", () => { showNotesPage(); openNoteEditor(); });
 dashboardNewPersonButton.addEventListener("click", () => { showPersonsPage(); openPersonEditor(); });
 dashboardSaveSourceButton.addEventListener("click", saveCurrentSource);
+showDownloadsButton.addEventListener("click", showDownloadsPage);
+downloadsButton.addEventListener("click", showDownloadsPage);
+returnToBrowserFromDownloadsButton.addEventListener("click", showBrowserPage);
+clearFinishedDownloadsButton.addEventListener("click", async () => {
+  for (const download of currentDownloads.filter((d) => d.state !== "progress")) {
+    await window.browserAPI.removeDownload(download.id).catch(() => null);
+  }
+  renderDownloads().catch(console.error);
+});
 for (const card of dashboardStatCards) {
   card.addEventListener("click", () => {
     const target = card.dataset.dashboardTarget;
@@ -1616,6 +1762,9 @@ window.browserAPI.onPageUpdated(
     ) &&
     dashboardPage.classList.contains(
       "hidden"
+    ) &&
+    downloadsPage.classList.contains(
+      "hidden"
     )
   ) {
     startPage.classList.remove(
@@ -1663,6 +1812,14 @@ window.browserAPI.onLoadingChanged(
     }
   }
 );
+
+window.browserAPI.onDownloadsUpdated((downloadList) => {
+  currentDownloads = Array.isArray(downloadList) ? downloadList : [];
+  updateDownloadsBadge(currentDownloads);
+  if (!downloadsPage.classList.contains("hidden")) {
+    renderDownloads(currentDownloads).catch(console.error);
+  }
+});
 
 window.browserAPI.onTabsUpdated(
   (tabData) => {

@@ -18,6 +18,12 @@
       <button id="new-tab-button" class="new-tab-button" type="button" aria-label="Neuer Tab" title="Neuer Tab">
         +
       </button>
+      <div class="tab-bar-actions">
+        <button id="downloads-button" class="icon-button tab-bar-action-button" type="button" aria-label="Downloads öffnen" title="Downloads">
+          <span aria-hidden="true">⬇</span>
+          <span id="downloads-badge" class="downloads-badge hidden">0</span>
+        </button>
+      </div>
     </header>
 
     <!-- Browser-Navigation -->
@@ -84,7 +90,7 @@
             <span class="sidebar-icon" aria-hidden="true">◇</span>
             <span class="sidebar-text">Research Board</span>
           </button>
-          <button class="sidebar-button" type="button">
+          <button id="show-downloads-button" class="sidebar-button" type="button">
             <span class="sidebar-icon" aria-hidden="true">⇩</span>
             <span class="sidebar-text">Downloads</span>
           </button>
@@ -341,6 +347,27 @@
               </form>
             </div>
           </div>
+        </section>
+        <section id="downloads-page" class="downloads-page hidden" aria-labelledby="downloads-heading">
+          <header class="downloads-header">
+            <div>
+              <span class="page-eyebrow">Aktiver Workspace</span>
+              <h1 id="downloads-heading">Downloads</h1>
+              <p>Alle heruntergeladenen Dateien dieses Workspaces.</p>
+            </div>
+            <div class="resources-header-actions">
+              <button id="clear-finished-downloads-button" class="secondary-button" type="button">Abgeschlossene entfernen</button>
+              <button id="return-to-browser-from-downloads-button" class="secondary-button" type="button">Zurück zum Browser</button>
+            </div>
+          </header>
+
+          <div id="downloads-empty-state" class="downloads-empty-state">
+            <span class="downloads-empty-icon" aria-hidden="true">⬇</span>
+            <h2>Keine Downloads</h2>
+            <p>Dateien, die du in diesem Workspace herunterlädst, erscheinen hier.</p>
+          </div>
+
+          <div id="downloads-list" class="downloads-list" aria-live="polite"></div>
         </section>
         <div id="source-tag-editor" class="source-tag-editor hidden" role="dialog" aria-modal="true" aria-labelledby="source-tag-editor-heading">
           <div class="source-tag-editor-panel">

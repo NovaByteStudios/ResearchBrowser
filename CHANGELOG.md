@@ -16,6 +16,18 @@ Das Projekt verwendet Versionsnummern nach dem Schema `MAJOR.MINOR.PATCH`.
 - Spätere optionale KI-Unterstützung für Quellen- und Dokumentanalyse vorbereiten.
 
 
+## [0.13.0] - 2026-12-14
+
+### Hinzugefügt
+- Downloadverwaltung pro Workspace hinzugefügt.
+- Eigene Downloadsansicht mit Fortschrittsbalken, Dateigröße und Status ergänzt.
+- Downloads können pausiert, fortgesetzt, abgebrochen, geöffnet, im Ordner angezeigt und entfernt werden.
+- Download-Button mit Zähler aktiver Downloads in der Tableiste ergänzt.
+- Abgeschlossene Downloads lassen sich gemeinsam aus der Liste entfernen.
+
+### Verbessert
+- Der Sidebar-Eintrag Downloads ist jetzt mit der Downloadsansicht verbunden.
+
 ## [0.12.0] - 2026-12-14
 
 ### Hinzugefügt

@@ -4,13 +4,15 @@ const {
   WebContentsView,
   ipcMain,
   Menu,
-  session
+  session,
+  shell
 } = require("electron");
 
 if (require("electron-squirrel-startup")) {
   app.quit();
 }
 
+const fs = require("fs");
 const path = require("path");
 
 const {
@@ -40,6 +42,14 @@ const {
 } = require("./note-storage");
 
 const {
+  initializeDownloadStorage,
+  loadDownloads,
+  upsertDownload,
+  deleteDownload,
+  deleteWorkspaceDownloads
+} = require("./download-storage");
+
+const {
   initializePersonStorage,
   loadPersons,
   createPerson,
@@ -55,6 +65,11 @@ const tabs = new Map();
 let activeTabId = null;
 let nextTabId = 1;
 let activeWorkspace = null;
+let downloads = [];
+const activeDownloadItems = new Map();
+const activeDownloadRecords = new Map();
+const attachedDownloadSessions = new WeakSet();
+const downloadNotifyTimes = new Map();
 let currentScreen = "workspace";
 let currentInternalPage = "browser";
 
@@ -155,6 +170,10 @@ function createTab() {
 
   tabs.set(tabId, tab);
 
+  registerDownloadHandlers(
+    browserView.webContents.session,
+    activeWorkspace.id
+  );
   registerTabEvents(tab);
   switchToTab(tabId);
   sendTabsUpdated();
@@ -730,6 +749,16 @@ ipcMain.handle(
       deleteWorkspacePersons(
         normalizedWorkspaceId
       );
+      deleteWorkspaceDownloads(
+        normalizedWorkspaceId
+      );
+      for (const [downloadId, record] of activeDownloadRecords) {
+        if (record.workspaceId === normalizedWorkspaceId) {
+          activeDownloadItems.get(downloadId)?.cancel();
+          activeDownloadItems.delete(downloadId);
+          activeDownloadRecords.delete(downloadId);
+        }
+      }
 
       const workspaceSession = session.fromPartition(
         getWorkspacePartition(normalizedWorkspaceId)
@@ -996,6 +1025,173 @@ ipcMain.handle(
   }
 );
 
+function serializeDownload(record) {
+  const { workspaceId, ...download } = record;
+  return download;
+}
+
+function sendDownloadsUpdated() {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  mainWindow.webContents.send(
+    "downloads:updated",
+    downloads.map(serializeDownload)
+  );
+}
+
+function persistDownloadRecord(record) {
+  try {
+    upsertDownload(record.workspaceId, serializeDownload(record));
+  } catch (error) {
+    console.error("Download konnte nicht gespeichert werden:", error);
+  }
+}
+
+function loadWorkspaceDownloads(workspaceId) {
+  const persisted = loadDownloads(workspaceId).map((record) => ({
+    ...record,
+    workspaceId: String(workspaceId)
+  }));
+  const knownIds = new Set(persisted.map((record) => record.id));
+  for (const record of activeDownloadRecords.values()) {
+    if (record.workspaceId === String(workspaceId) && !knownIds.has(record.id)) {
+      persisted.unshift(record);
+    }
+  }
+  downloads = persisted;
+}
+
+function registerDownloadHandlers(partitionSession, workspaceId) {
+  if (!partitionSession || attachedDownloadSessions.has(partitionSession)) return;
+  attachedDownloadSessions.add(partitionSession);
+  partitionSession.on("will-download", (_event, item) => {
+    const downloadId =
+      "download-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+    let domain = "";
+    try { domain = new URL(item.getURL()).hostname; } catch (error) {}
+    const record = {
+      id: downloadId,
+      workspaceId: String(workspaceId),
+      filename: item.getFilename() || "Unbenannte Datei",
+      url: item.getURL(),
+      domain,
+      savePath: item.getSavePath(),
+      totalBytes: item.getTotalBytes(),
+      receivedBytes: item.getReceivedBytes(),
+      state: "progress",
+      isPaused: false,
+      startedAt: new Date().toISOString(),
+      endedAt: ""
+    };
+    activeDownloadItems.set(downloadId, item);
+    activeDownloadRecords.set(downloadId, record);
+    if (activeWorkspace && record.workspaceId === String(activeWorkspace.id)) {
+      downloads.unshift(record);
+    }
+    persistDownloadRecord(record);
+    sendDownloadsUpdated();
+    item.on("updated", (_updateEvent, state) => {
+      record.receivedBytes = item.getReceivedBytes();
+      record.totalBytes = item.getTotalBytes();
+      record.savePath = item.getSavePath();
+      record.isPaused = item.isPaused();
+      record.state = state === "interrupted" ? "interrupted" : "progress";
+      if (state === "interrupted") persistDownloadRecord(record);
+      const now = Date.now();
+      if (!downloadNotifyTimes.has(downloadId) || now - downloadNotifyTimes.get(downloadId) >= 300) {
+        downloadNotifyTimes.set(downloadId, now);
+        sendDownloadsUpdated();
+      }
+    });
+    item.once("done", (_doneEvent, state) => {
+      record.state = state;
+      record.receivedBytes = item.getReceivedBytes();
+      record.totalBytes = item.getTotalBytes();
+      record.savePath = item.getSavePath();
+      record.isPaused = false;
+      record.endedAt = new Date().toISOString();
+      activeDownloadItems.delete(downloadId);
+      activeDownloadRecords.delete(downloadId);
+      downloadNotifyTimes.delete(downloadId);
+      persistDownloadRecord(record);
+      sendDownloadsUpdated();
+    });
+  });
+}
+
+function findDownload(downloadId) {
+  return (
+    downloads.find((record) => record.id === String(downloadId)) ||
+    activeDownloadRecords.get(String(downloadId))
+  );
+}
+
+ipcMain.handle("downloads:load", () => downloads.map(serializeDownload));
+
+ipcMain.handle("downloads:cancel", (_event, downloadId) => {
+  const record = findDownload(downloadId);
+  if (!record) return { success: false, error: "Download wurde nicht gefunden." };
+  const item = activeDownloadItems.get(record.id);
+  if (item) item.cancel();
+  else updateDownloadState(record, "cancelled");
+  return { success: true };
+});
+
+ipcMain.handle("downloads:pause", (_event, downloadId) => {
+  const item = activeDownloadItems.get(String(downloadId));
+  if (!item) return { success: false, error: "Dieser Download ist nicht mehr aktiv." };
+  item.pause();
+  const record = findDownload(downloadId);
+  if (record) { record.isPaused = true; sendDownloadsUpdated(); }
+  return { success: true };
+});
+
+ipcMain.handle("downloads:resume", (_event, downloadId) => {
+  const item = activeDownloadItems.get(String(downloadId));
+  if (!item) return { success: false, error: "Dieser Download ist nicht mehr aktiv." };
+  item.resume();
+  const record = findDownload(downloadId);
+  if (record) { record.isPaused = false; sendDownloadsUpdated(); }
+  return { success: true };
+});
+
+function updateDownloadState(record, state) {
+  record.state = state;
+  record.isPaused = false;
+  record.endedAt = new Date().toISOString();
+  persistDownloadRecord(record);
+  sendDownloadsUpdated();
+}
+
+ipcMain.handle("downloads:remove", (_event, downloadId) => {
+  const record = findDownload(downloadId);
+  if (!record) return { success: false, error: "Download wurde nicht gefunden." };
+  activeDownloadItems.get(record.id)?.cancel();
+  activeDownloadItems.delete(record.id);
+  activeDownloadRecords.delete(record.id);
+  downloads = downloads.filter((entry) => entry.id !== record.id);
+  deleteDownload(record.workspaceId, record.id);
+  sendDownloadsUpdated();
+  return { success: true };
+});
+
+ipcMain.handle("downloads:open", async (_event, downloadId) => {
+  const record = findDownload(downloadId);
+  if (!record?.savePath || !fs.existsSync(record.savePath)) {
+    return { success: false, error: "Die heruntergeladene Datei wurde nicht gefunden." };
+  }
+  const errorMessage = await shell.openPath(record.savePath);
+  return errorMessage ? { success: false, error: errorMessage } : { success: true };
+});
+
+ipcMain.handle("downloads:show", (_event, downloadId) => {
+  const record = findDownload(downloadId);
+  if (!record?.savePath || !fs.existsSync(record.savePath)) {
+    return { success: false, error: "Die heruntergeladene Datei wurde nicht gefunden." };
+  }
+  shell.showItemInFolder(record.savePath);
+  return { success: true };
+});
+
 ipcMain.handle(
   "persons:load",
   () => {
@@ -1078,6 +1274,7 @@ ipcMain.on(
       name: String(workspace.name)
     };
 
+    loadWorkspaceDownloads(activeWorkspace.id);
     closeAllTabs();
     activeTabId = null;
     currentScreen = "browser";
@@ -1129,7 +1326,8 @@ ipcMain.on(
       "sources",
       "notes",
       "persons",
-      "dashboard"
+      "dashboard",
+      "downloads"
     ];
 
     if (!allowedPages.includes(pageName)) {
@@ -1144,7 +1342,8 @@ ipcMain.on(
       pageName === "sources" ||
       pageName === "notes" ||
       pageName === "persons" ||
-      pageName === "dashboard"
+      pageName === "dashboard" ||
+      pageName === "downloads"
     ) {
       if (activeTab) {
         const currentChildren =
@@ -1437,6 +1636,9 @@ app.whenReady().then(() => {
     app.getPath("userData")
   );
   initializePersonStorage(
+    app.getPath("userData")
+  );
+  initializeDownloadStorage(
     app.getPath("userData")
   );
   createMainWindow();
