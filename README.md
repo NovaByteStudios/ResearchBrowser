@@ -2,7 +2,7 @@
 
 Research Browser ist eine workspacebasierte Desktop-Anwendung für strukturierte Online-Recherche. Die Anwendung verbindet einen integrierten Browser mit getrennten Arbeitsbereichen, dauerhafter Tab-Speicherung, Quellenverwaltung, Notizen, Personenverwaltung, einem Dashboard, Downloads, Verlauf und Seiteninformationen.
 
-**Aktueller Entwicklungsstand:** Version `0.16.0`
+**Aktueller Entwicklungsstand:** Version `0.17.0`
 
 ## Ziel des Projekts
 
@@ -213,6 +213,11 @@ research-browser/
 - `src/preload.js`: sichere Schnittstelle zwischen Renderer und Electron-Hauptprozess
 - `src/renderer.js`: Benutzeroberfläche der Dashboard-, Browser-, Quellen-, Notiz- und Personenansicht
 
+### Symbole
+
+- Alle Symbole der Oberfläche stammen aus der Lucide-Bibliothek (`lucide-react` v1.64.0, ISC-Lizenz, siehe `THIRD_PARTY_NOTICES.md`)
+- Die genutzten SVG-Dateien liegen in `assets/icons/` und werden über die CSS-Klasse `app-icon` einheitlich als Masken eingebunden
+
 ### Browseroberfläche
 
 - `src/index.html`: Struktur der Hauptoberfläche, internen Ansichten und Formulare
@@ -336,6 +341,7 @@ Beispiele:
 - `0.14.0`: Seiteninfo hinzugefügt
 - `0.15.0`: Verlauf hinzugefügt
 - `0.16.0`: Seitensuche hinzugefügt
+- `0.17.0`: Einheitliche Lucide-Icons hinzugefügt
 
 Vor jedem Commit gilt:
 
