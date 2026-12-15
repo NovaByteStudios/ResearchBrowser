@@ -98,6 +98,23 @@ Vor jeder öffentlichen Veröffentlichung eines ausführbaren App-Pakets
 müssen die tatsächlich eingebundenen Abhängigkeiten und deren Lizenzen
 erneut geprüft werden.
 
+## Lucide Icons
+
+Die in der Oberfläche verwendeten Symbole stammen aus der Lucide-Bibliothek
+(`lucide-react` v1.64.0, aus einem anderen lokalen Projekt übernommen).
+Die verwendeten SVG-Pfade liegen unter `assets/icons/` und werden als
+CSS-Masken eingebunden.
+
+Projekt: https://lucide.dev/
+Quellcode: https://github.com/lucide-icons/lucide
+Lizenz: ISC License
+
+Copyright (c) Lucide Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
 ## Eigene Symbole und Projektbestandteile
 
 Die speziell für Research Browser erstellten Workspace-Symbole und

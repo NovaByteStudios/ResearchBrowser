@@ -16,6 +16,17 @@ Das Projekt verwendet Versionsnummern nach dem Schema `MAJOR.MINOR.PATCH`.
 - Spätere optionale KI-Unterstützung für Quellen- und Dokumentanalyse vorbereiten.
 
 
+## [0.17.0] - 2026-12-14
+
+### Hinzugefügt
+- Einheitliche Lucide-Symbole für die gesamte Oberfläche hinzugefügt.
+- Die benötigten Lucide-SVGs liegen jetzt unter `assets/icons/` und werden über CSS-Masken (`app-icon`) eingebunden.
+- Auch dynamisch erzeugte Symbole (Tabs, Downloads, Verlauf, Schließen-Buttons) nutzen dieselbe Icon-Bibliothek.
+
+### Geändert
+- Alle Emojis und Unicode-Symbole in der Tableiste, Navigationsleiste, Seitenleiste, auf der Startseite, in Leerzuständen und in der Workspace-Auswahl durch Lucide-Symbole ersetzt.
+- Die Adressleiste zeigt jetzt ein Schloss-Symbol statt einer Lupe.
+
 ## [0.16.0] - 2026-12-14
 
 ### Hinzugefügt

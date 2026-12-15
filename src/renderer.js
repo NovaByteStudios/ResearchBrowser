@@ -1351,7 +1351,7 @@ function createDownloadCard(download) {
   const icon = document.createElement("span");
   icon.className = "download-icon";
   icon.setAttribute("aria-hidden", "true");
-  icon.textContent = "⬇";
+  icon.appendChild(createAppIcon("download"));
   const text = document.createElement("div");
   text.className = "download-text";
   const filename = document.createElement("h2");
@@ -1517,7 +1517,7 @@ function renderHistoryList() {
     const removeButton = document.createElement("button");
     removeButton.type = "button";
     removeButton.className = "icon-button history-delete";
-    removeButton.textContent = "×";
+    removeButton.appendChild(createAppIcon("x"));
     removeButton.title = "Eintrag entfernen";
     removeButton.setAttribute("aria-label", "Verlaufseintrag entfernen");
     removeButton.addEventListener("click", async () => {
@@ -1673,12 +1673,11 @@ function createTabElement(tab) {
   tabIcon.className = "tab-icon";
 
   if (tab.isLoading) {
-    tabIcon.textContent = "↻";
-    tabIcon.classList.add("loading");
+    tabIcon.classList.add("loading", "app-icon", "icon-loader-circle");
   } else if (tab.url === "") {
-    tabIcon.textContent = "⌂";
+    tabIcon.classList.add("app-icon", "icon-house");
   } else {
-    tabIcon.textContent = "◉";
+    tabIcon.classList.add("app-icon", "icon-globe");
   }
 
   const tabTitle =
@@ -1693,7 +1692,7 @@ function createTabElement(tab) {
 
   closeButton.className = "tab-close";
   closeButton.type = "button";
-  closeButton.textContent = "×";
+  closeButton.appendChild(createAppIcon("x"));
   closeButton.title = "Tab schließen";
 
   closeButton.setAttribute(
@@ -1722,6 +1721,13 @@ function createTabElement(tab) {
   );
 
   return tabElement;
+}
+
+function createAppIcon(iconName, extraClass = "") {
+  const icon = document.createElement("span");
+  icon.className = `app-icon icon-${iconName} ${extraClass}`.trim();
+  icon.setAttribute("aria-hidden", "true");
+  return icon;
 }
 
 function renderTabs(tabData) {

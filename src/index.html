@@ -16,17 +16,17 @@
     <header class="tab-bar">
       <div id="tabs-container" class="tabs-container"></div>
       <button id="new-tab-button" class="new-tab-button" type="button" aria-label="Neuer Tab" title="Neuer Tab">
-        +
+        <span class="app-icon icon-plus" aria-hidden="true"></span>
       </button>
       <div class="tab-bar-actions">
         <button id="history-button" class="icon-button tab-bar-action-button" type="button" aria-label="Verlauf öffnen" title="Verlauf">
-          <span aria-hidden="true">🕘</span>
+          <span class="app-icon icon-history" aria-hidden="true"></span>
         </button>
         <button id="page-info-button" class="icon-button tab-bar-action-button" type="button" aria-label="Seiteninformationen öffnen" title="Seiteninformationen">
-          <span aria-hidden="true">ⓘ</span>
+          <span class="app-icon icon-info" aria-hidden="true"></span>
         </button>
         <button id="downloads-button" class="icon-button tab-bar-action-button" type="button" aria-label="Downloads öffnen" title="Downloads">
-          <span aria-hidden="true">⬇</span>
+          <span class="app-icon icon-download" aria-hidden="true"></span>
           <span id="downloads-badge" class="downloads-badge hidden">0</span>
         </button>
       </div>
@@ -35,14 +35,14 @@
     <!-- Browser-Navigation -->
     <nav class="navigation-bar">
       <div class="navigation-buttons">
-        <button class="icon-button" type="button" data-action="home" aria-label="Startseite" title="Startseite">⌂</button>
-        <button class="icon-button" type="button" data-action="back" aria-label="Zurück" title="Zurück">←</button>
-        <button class="icon-button" type="button" data-action="forward" aria-label="Vorwärts" title="Vorwärts">→</button>
-        <button class="icon-button" type="button" data-action="reload" aria-label="Neu laden" title="Neu laden">↻</button>
+        <button class="icon-button" type="button" data-action="home" aria-label="Startseite" title="Startseite"><span class="app-icon icon-house" aria-hidden="true"></span></button>
+        <button class="icon-button" type="button" data-action="back" aria-label="Zurück" title="Zurück"><span class="app-icon icon-arrow-left" aria-hidden="true"></span></button>
+        <button class="icon-button" type="button" data-action="forward" aria-label="Vorwärts" title="Vorwärts"><span class="app-icon icon-arrow-right" aria-hidden="true"></span></button>
+        <button class="icon-button" type="button" data-action="reload" aria-label="Neu laden" title="Neu laden"><span class="app-icon icon-refresh-cw" aria-hidden="true"></span></button>
       </div>
 
       <div class="address-container">
-        <span class="address-security" aria-hidden="true">⌕</span>
+        <span class="address-security app-icon icon-lock" aria-hidden="true"></span>
         <input class="address-bar" type="text" placeholder="Adresse eingeben oder suchen" aria-label="Adressleiste" autocomplete="off" spellcheck="false">
       </div>
 
@@ -50,16 +50,16 @@
         <button class="save-source-button" type="button" title="Aktuelle Webseite als Quelle speichern">
           Quelle speichern
         </button>
-        <button id="find-button" class="icon-button" type="button" aria-label="Seite durchsuchen" title="Seite durchsuchen (Cmd/Ctrl+F)">⌕</button>
-        <button class="icon-button" type="button" aria-label="Menü öffnen" title="Menü">⋮</button>
+        <button id="find-button" class="icon-button" type="button" aria-label="Seite durchsuchen" title="Seite durchsuchen (Cmd/Ctrl+F)"><span class="app-icon icon-search" aria-hidden="true"></span></button>
+        <button class="icon-button" type="button" aria-label="Menü öffnen" title="Menü"><span class="app-icon icon-ellipsis-vertical" aria-hidden="true"></span></button>
       </div>
 
       <div id="find-bar" class="find-bar hidden" role="search">
         <input id="find-input" type="text" placeholder="Seite durchsuchen" aria-label="Seite durchsuchen" autocomplete="off" spellcheck="false">
         <span id="find-results" aria-live="polite">–</span>
-        <button id="find-prev-button" class="icon-button find-nav-button" type="button" aria-label="Vorheriger Treffer" title="Vorheriger Treffer">↑</button>
-        <button id="find-next-button" class="icon-button find-nav-button" type="button" aria-label="Nächster Treffer" title="Nächster Treffer">↓</button>
-        <button id="find-close-button" class="icon-button find-nav-button" type="button" aria-label="Suche schließen" title="Schließen (Esc)">×</button>
+        <button id="find-prev-button" class="icon-button find-nav-button" type="button" aria-label="Vorheriger Treffer" title="Vorheriger Treffer"><span class="app-icon icon-arrow-up" aria-hidden="true"></span></button>
+        <button id="find-next-button" class="icon-button find-nav-button" type="button" aria-label="Nächster Treffer" title="Nächster Treffer"><span class="app-icon icon-arrow-down" aria-hidden="true"></span></button>
+        <button id="find-close-button" class="icon-button find-nav-button" type="button" aria-label="Suche schließen" title="Schließen (Esc)"><span class="app-icon icon-x" aria-hidden="true"></span></button>
       </div>
     </nav>
 
@@ -73,56 +73,56 @@
       <aside class="sidebar">
         <div class="workspace-label">Aktiver Workspace</div>
         <div class="workspace-name">
-          <span aria-hidden="true">🔎</span>
+          <span class="app-icon icon-folder-open" aria-hidden="true"></span>
           <strong>Erster Workspace</strong>
         </div>
 
         <nav class="sidebar-navigation" aria-label="Workspace-Bereiche">
           <button id="show-dashboard-button" class="sidebar-button" type="button">
-            <span class="sidebar-icon" aria-hidden="true">▦</span>
+            <span class="sidebar-icon" aria-hidden="true"><span class="app-icon icon-layout-dashboard" aria-hidden="true"></span></span>
             <span class="sidebar-text">Dashboard</span>
           </button>
           <button id="show-browser-button" class="sidebar-button active" type="button">
-            <span class="sidebar-icon" aria-hidden="true">⌂</span>
+            <span class="sidebar-icon" aria-hidden="true"><span class="app-icon icon-house" aria-hidden="true"></span></span>
             <span class="sidebar-text">Browser</span>
           </button>
           <button id="show-sources-button" class="sidebar-button" type="button">
-            <span class="sidebar-icon" aria-hidden="true">★</span>
+            <span class="sidebar-icon" aria-hidden="true"><span class="app-icon icon-bookmark" aria-hidden="true"></span></span>
             <span class="sidebar-text">Quellen</span>
           </button>
           <button id="show-notes-button" class="sidebar-button" type="button">
-            <span class="sidebar-icon" aria-hidden="true">✎</span>
+            <span class="sidebar-icon" aria-hidden="true"><span class="app-icon icon-notebook-pen" aria-hidden="true"></span></span>
             <span class="sidebar-text">Notizen</span>
           </button>
           <button id="show-persons-button" class="sidebar-button" type="button">
-            <span class="sidebar-icon" aria-hidden="true">👤</span>
+            <span class="sidebar-icon" aria-hidden="true"><span class="app-icon icon-user" aria-hidden="true"></span></span>
             <span class="sidebar-text">Personen</span>
           </button>
           <button id="show-history-button" class="sidebar-button" type="button">
-            <span class="sidebar-icon" aria-hidden="true">🕘</span>
+            <span class="sidebar-icon" aria-hidden="true"><span class="app-icon icon-history" aria-hidden="true"></span></span>
             <span class="sidebar-text">Verlauf</span>
           </button>
           <button class="sidebar-button" type="button">
-            <span class="sidebar-icon" aria-hidden="true">◷</span>
+            <span class="sidebar-icon" aria-hidden="true"><span class="app-icon icon-chart-gantt" aria-hidden="true"></span></span>
             <span class="sidebar-text">Timeline</span>
           </button>
           <button class="sidebar-button" type="button">
-            <span class="sidebar-icon" aria-hidden="true">◇</span>
+            <span class="sidebar-icon" aria-hidden="true"><span class="app-icon icon-network" aria-hidden="true"></span></span>
             <span class="sidebar-text">Research Board</span>
           </button>
           <button id="show-downloads-button" class="sidebar-button" type="button">
-            <span class="sidebar-icon" aria-hidden="true">⇩</span>
+            <span class="sidebar-icon" aria-hidden="true"><span class="app-icon icon-download" aria-hidden="true"></span></span>
             <span class="sidebar-text">Downloads</span>
           </button>
         </nav>
 
         <div class="sidebar-settings">
           <button id="show-workspaces-button" class="sidebar-button" type="button">
-            <span class="sidebar-icon" aria-hidden="true">⇄</span>
+            <span class="sidebar-icon" aria-hidden="true"><span class="app-icon icon-layers" aria-hidden="true"></span></span>
             <span class="sidebar-text">Workspaces</span>
           </button>
           <button class="sidebar-button" type="button">
-            <span class="sidebar-icon" aria-hidden="true">⚙</span>
+            <span class="sidebar-icon" aria-hidden="true"><span class="app-icon icon-settings" aria-hidden="true"></span></span>
             <span class="sidebar-text">Einstellungen</span>
           </button>
         </div>
@@ -140,23 +140,23 @@
             </p>
 
             <div class="search-box">
-              <span aria-hidden="true">⌕</span>
+              <span class="app-icon icon-search" aria-hidden="true"></span>
               <input type="text" placeholder="Webadresse oder Suchbegriff eingeben" aria-label="Webadresse oder Suchbegriff" autocomplete="off" spellcheck="false">
             </div>
 
             <div class="feature-cards">
               <article class="feature-card">
-                <span class="feature-card-icon" aria-hidden="true">★</span>
+                <span class="feature-card-icon" aria-hidden="true"><span class="app-icon icon-bookmark" aria-hidden="true"></span></span>
                 <strong>Quellen speichern</strong>
                 <p>Webseiten später mit Notizen, Tags und einem Prüfstatus sichern.</p>
               </article>
               <article class="feature-card">
-                <span class="feature-card-icon" aria-hidden="true">✎</span>
+                <span class="feature-card-icon" aria-hidden="true"><span class="app-icon icon-notebook-pen" aria-hidden="true"></span></span>
                 <strong>Notizen erstellen</strong>
                 <p>Gedanken und Erkenntnisse direkt mit den passenden Quellen verbinden.</p>
               </article>
               <article class="feature-card">
-                <span class="feature-card-icon" aria-hidden="true">◇</span>
+                <span class="feature-card-icon" aria-hidden="true"><span class="app-icon icon-network" aria-hidden="true"></span></span>
                 <strong>Zusammenhänge erkennen</strong>
                 <p>Personen, Unternehmen, Orte und Ereignisse strukturiert verknüpfen.</p>
               </article>
@@ -238,7 +238,7 @@
           </header>
 
           <div id="sources-empty-state" class="sources-empty-state">
-            <span class="sources-empty-icon" aria-hidden="true">★</span>
+            <span class="sources-empty-icon" aria-hidden="true"><span class="app-icon icon-bookmark" aria-hidden="true"></span></span>
             <h2>Noch keine Quellen gespeichert</h2>
             <p>Öffne eine Webseite und klicke oben auf „Quelle speichern“.</p>
           </div>
@@ -260,7 +260,7 @@
           </header>
 
           <div id="notes-empty-state" class="notes-empty-state">
-            <span class="notes-empty-icon" aria-hidden="true">✎</span>
+            <span class="notes-empty-icon" aria-hidden="true"><span class="app-icon icon-notebook-pen" aria-hidden="true"></span></span>
             <h2>Noch keine Notizen erstellt</h2>
             <p>Erstelle deine erste Notiz und halte wichtige Erkenntnisse fest.</p>
             <button id="create-first-note-button" class="primary-button" type="button">Erste Notiz erstellen</button>
@@ -275,7 +275,7 @@
                   <span class="page-eyebrow">Notizeditor</span>
                   <h2 id="note-editor-heading">Neue Notiz</h2>
                 </div>
-                <button id="close-note-editor-button" class="icon-button" type="button" aria-label="Notizeditor schließen" title="Schließen">×</button>
+                <button id="close-note-editor-button" class="icon-button" type="button" aria-label="Notizeditor schließen" title="Schließen"><span class="app-icon icon-x" aria-hidden="true"></span></button>
               </header>
 
               <form id="note-form" class="note-form">
@@ -322,7 +322,7 @@
           </header>
 
           <div id="persons-empty-state" class="persons-empty-state">
-            <span class="persons-empty-icon" aria-hidden="true">👤</span>
+            <span class="persons-empty-icon" aria-hidden="true"><span class="app-icon icon-user" aria-hidden="true"></span></span>
             <h2>Noch keine Personen erfasst</h2>
             <p>Erfasse deine erste Person und halte Rolle, Beschreibung und Tags fest.</p>
             <button id="create-first-person-button" class="primary-button" type="button">Erste Person erstellen</button>
@@ -337,7 +337,7 @@
                   <span class="page-eyebrow">Personeneditor</span>
                   <h2 id="person-editor-heading">Neue Person</h2>
                 </div>
-                <button id="close-person-editor-button" class="icon-button" type="button" aria-label="Personeneditor schließen" title="Schließen">×</button>
+                <button id="close-person-editor-button" class="icon-button" type="button" aria-label="Personeneditor schließen" title="Schließen"><span class="app-icon icon-x" aria-hidden="true"></span></button>
               </header>
 
               <form id="person-form" class="note-form person-form">
@@ -382,7 +382,7 @@
           </header>
 
           <div id="downloads-empty-state" class="downloads-empty-state">
-            <span class="downloads-empty-icon" aria-hidden="true">⬇</span>
+            <span class="downloads-empty-icon" aria-hidden="true"><span class="app-icon icon-download" aria-hidden="true"></span></span>
             <h2>Keine Downloads</h2>
             <p>Dateien, die du in diesem Workspace herunterlädst, erscheinen hier.</p>
           </div>
@@ -400,7 +400,7 @@
           </header>
 
           <div id="page-info-empty-state" class="resources-empty-state">
-            <span class="resources-empty-icon" aria-hidden="true">ⓘ</span>
+            <span class="resources-empty-icon" aria-hidden="true"><span class="app-icon icon-info" aria-hidden="true"></span></span>
             <h2>Keine Seite geöffnet</h2>
             <p>Öffne zuerst eine Webseite, um ihre Informationen anzuzeigen.</p>
           </div>
@@ -408,7 +408,7 @@
           <div id="page-info-content" class="page-info-content hidden">
             <article class="page-info-card page-info-identity">
               <img id="page-info-favicon" class="page-info-favicon hidden" alt="" aria-hidden="true">
-              <span id="page-info-favicon-placeholder" class="page-info-favicon-placeholder" aria-hidden="true">◉</span>
+              <span id="page-info-favicon-placeholder" class="page-info-favicon-placeholder" aria-hidden="true"><span class="app-icon icon-globe" aria-hidden="true"></span></span>
               <div>
                 <h2 id="page-info-title">Unbenannte Seite</h2>
                 <p id="page-info-domain"></p>
@@ -429,9 +429,9 @@
                 <p>Zoomstufe der aktuellen Seite.</p>
               </div>
               <div class="page-info-zoom-controls">
-                <button id="zoom-out-button" class="icon-button" type="button" aria-label="Verkleinern" title="Verkleinern">−</button>
+                <button id="zoom-out-button" class="icon-button" type="button" aria-label="Verkleinern" title="Verkleinern"><span class="app-icon icon-minus" aria-hidden="true"></span></button>
                 <strong id="page-info-zoom">100 %</strong>
-                <button id="zoom-in-button" class="icon-button" type="button" aria-label="Vergrößern" title="Vergrößern">+</button>
+                <button id="zoom-in-button" class="icon-button" type="button" aria-label="Vergrößern" title="Vergrößern"><span class="app-icon icon-plus" aria-hidden="true"></span></button>
                 <button id="zoom-reset-button" class="secondary-button" type="button">Zurücksetzen</button>
               </div>
             </article>
@@ -458,12 +458,12 @@
           </header>
 
           <div class="history-search">
-            <span aria-hidden="true">⌕</span>
+            <span class="app-icon icon-search" aria-hidden="true"></span>
             <input id="history-search-input" type="text" placeholder="Verlauf durchsuchen" aria-label="Verlauf durchsuchen" autocomplete="off" spellcheck="false">
           </div>
 
           <div id="history-empty-state" class="resources-empty-state">
-            <span class="resources-empty-icon" aria-hidden="true">🕘</span>
+            <span class="resources-empty-icon" aria-hidden="true"><span class="app-icon icon-history" aria-hidden="true"></span></span>
             <h2>Kein Verlauf</h2>
             <p id="history-empty-text">Besuchte Webseiten erscheinen hier automatisch.</p>
           </div>
@@ -478,7 +478,7 @@
                 <h2 id="source-tag-editor-heading">Tags bearbeiten</h2>
                 <p id="source-tag-source-title" class="source-tag-source-title"></p>
               </div>
-              <button id="close-source-tag-editor-button" class="icon-button" type="button" aria-label="Tag-Editor schließen" title="Schließen">×</button>
+              <button id="close-source-tag-editor-button" class="icon-button" type="button" aria-label="Tag-Editor schließen" title="Schließen"><span class="app-icon icon-x" aria-hidden="true"></span></button>
             </header>
             <form id="source-tag-form" class="source-tag-form">
               <input id="source-tag-source-id" type="hidden">

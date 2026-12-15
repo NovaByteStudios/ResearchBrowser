@@ -58,7 +58,7 @@ blob_storage/
 .DS_Store
 .AppleDouble
 .LSOverride
-Icon?
+/Icon?
 
 # Visual Studio Code: nur lokale Einstellungen
 .vscode/settings.json
